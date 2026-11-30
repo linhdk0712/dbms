@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="network-zones" name="2.4.1 Network Zone Model">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ZONE: INTERNET -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <mxCell id="z-internet" value="INTERNET ZONE" style="swimlane;startSize=30;fillColor=#f8d7da;strokeColor=#c0392b;fontStyle=1;fontSize=13;fontColor=#c0392b;swimlaneLine=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1560" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="internet-note" value="Không có thành phần SECS tại đây — toàn bộ hệ thống nằm trong mạng nội bộ" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=2;fontSize=12;fontColor=#7f1d1d;" vertex="1" parent="z-internet">
+          <mxGeometry x="380" y="40" width="800" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Users in Internet zone -->
+        <mxCell id="user-maker" value="Maker&#xa;(Nhân viên vận hành)" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet">
+          <mxGeometry x="80" y="30" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="user-checker" value="Checker&#xa;(Trưởng nhóm)" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet">
+          <mxGeometry x="200" y="30" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="user-admin" value="Admin&#xa;(Quản trị hệ thống)" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet">
+          <mxGeometry x="320" y="30" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Internet to DMZ -->
+        <mxCell id="arr-internet-dmz" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#1d4ed8;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-internet" target="z-dmz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ZONE: DMZ -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <mxCell id="z-dmz" value="DMZ — Demilitarized Zone" style="swimlane;startSize=30;fillColor=#fff3cd;strokeColor=#d97706;fontStyle=1;fontSize=13;fontColor=#b45309;swimlaneLine=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="1560" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reverse-proxy" value="&lt;b&gt;Reverse Proxy / WAF&lt;/b&gt;&#xa;Nginx + ModSecurity&#xa;&#xa;• TLS termination (HTTPS :443)&#xa;• Request filtering&#xa;• Rate limiting tại tầng network&#xa;• Virtual host routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-dmz">
+          <mxGeometry x="430" y="40" width="700" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: DMZ to Internal -->
+        <mxCell id="arr-dmz-internal" value="HTTPS (internal)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-dmz" target="z-internal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ZONE: INTERNAL — Application Tier -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <mxCell id="z-internal" value="INTERNAL ZONE — Application Tier  🆕 SECS mới triển khai tại đây" style="swimlane;startSize=30;fillColor=#f0fdf4;strokeColor=#15803d;fontStyle=1;fontSize=13;fontColor=#15803d;swimlaneLine=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="1560" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- SECS Frontend -->
+        <mxCell id="secs-fe" value="&lt;b&gt;🆕 SECS Frontend&lt;/b&gt;&#xa;Svelte 4 + Nginx&#xa;Port: 80 / 443&#xa;&#xa;• Single Page Application&#xa;• Role-based UI&#xa;• CodeMirror SQL editor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal">
+          <mxGeometry x="80" y="50" width="300" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- SECS Backend -->
+        <mxCell id="secs-be" value="&lt;b&gt;🆕 SECS Backend&lt;/b&gt;&#xa;Rust / Axum&#xa;Port: 3000&#xa;&#xa;• API handlers (api/)&#xa;• Auth: JWT + OIDC&#xa;• Business rules (db/)&#xa;• SQL executor (executor/)&#xa;• Rate limiting&#xa;• Security headers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal">
+          <mxGeometry x="480" y="50" width="300" height="175" as="geometry" />
+        </mxCell>
+
+        <!-- Keycloak -->
+        <mxCell id="keycloak" value="&lt;b&gt;🔄 Keycloak (SSO)&lt;/b&gt;&#xa;Existing / Shared&#xa;Port: 8080&#xa;&#xa;• OIDC Provider&#xa;• Realm: &lt;org-realm&gt;&#xa;• Client mới: secs-backend&#xa;• PKCE: S256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal">
+          <mxGeometry x="980" y="50" width="300" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- ManageEngine -->
+        <mxCell id="manageengine" value="&lt;b&gt;🔗 ManageEngine&lt;/b&gt;&#xa;ServiceDesk Plus&#xa;Port: 443&#xa;&#xa;• Existing ITSM&#xa;• SECS gọi API read-only&#xa;• Lấy Change Request info" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal">
+          <mxGeometry x="1340" y="50" width="180" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: FE to BE -->
+        <mxCell id="arr-fe-be" value="HTTPS /api/v1/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;fontStyle=0;fontSize=10;" edge="1" parent="z-internal" source="secs-fe" target="secs-be">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: BE to Keycloak -->
+        <mxCell id="arr-be-kc" value="OIDC token exchange&#xa;HTTPS :8080" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#ca8a04;fontStyle=0;fontSize=10;" edge="1" parent="z-internal" source="secs-be" target="keycloak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: BE to ManageEngine -->
+        <mxCell id="arr-be-me" value="REST API&#xa;HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#ca8a04;fontStyle=0;fontSize=10;" edge="1" parent="z-internal" source="secs-be" target="manageengine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Internal to Production Data -->
+        <mxCell id="arr-internal-prod" value="SQL over TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-internal" target="z-proddata">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ZONE: PRODUCTION DATA -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <mxCell id="z-proddata" value="PRODUCTION DATA ZONE — Database Tier  ⚠️ Existing — SECS kết nối vào" style="swimlane;startSize=30;fillColor=#faf5ff;strokeColor=#7c3aed;fontStyle=1;fontSize=13;fontColor=#7c3aed;swimlaneLine=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="760" width="1560" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- SECS PostgreSQL internal -->
+        <mxCell id="secs-pg-internal" value="&lt;b&gt;🆕 SECS PostgreSQL&lt;/b&gt;&#xa;secs_db (nội bộ)&#xa;Port: 5432&#xa;&#xa;• users, sql_requests&#xa;• audit_log (append-only)&#xa;• database_connections&#xa;• permissions&#xa;Chỉ accessible từ SECS Backend" style="shape=mxgraph.flowchart.database;fillColor=#ede9fe;strokeColor=#7c3aed;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata">
+          <mxGeometry x="80" y="50" width="260" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- Oracle -->
+        <mxCell id="db-oracle" value="&lt;b&gt;🔗 Oracle RAC&lt;/b&gt;&#xa;(Target — Existing)&#xa;Port: 1521 TCPS&#xa;&#xa;+ Service account&#xa;  secs_oracle_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata">
+          <mxGeometry x="440" y="50" width="230" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- PostgreSQL target -->
+        <mxCell id="db-pg-target" value="&lt;b&gt;🔗 PostgreSQL Cluster&lt;/b&gt;&#xa;(Target — Existing)&#xa;Port: 5432 TLS&#xa;&#xa;+ Service account&#xa;  secs_pg_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata">
+          <mxGeometry x="720" y="50" width="230" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- MySQL -->
+        <mxCell id="db-mysql" value="&lt;b&gt;🔗 MySQL Cluster&lt;/b&gt;&#xa;(Target — Existing)&#xa;Port: 3306 TLS&#xa;&#xa;+ Service account&#xa;  secs_mysql_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata">
+          <mxGeometry x="1000" y="50" width="230" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- MongoDB -->
+        <mxCell id="db-mongo" value="&lt;b&gt;🔗 MongoDB ReplicaSet&lt;/b&gt;&#xa;(Target — Existing)&#xa;Port: 27017 TLS&#xa;&#xa;+ Service account&#xa;  secs_mongo_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=10;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata">
+          <mxGeometry x="1280" y="50" width="230" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows: Backend to DBs -->
+        <mxCell id="arr-be-secspg" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;dashed=0;" edge="1" parent="1" source="secs-be" target="secs-pg-internal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-be-oracle" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-oracle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-be-pgtarget" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-pg-target">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-be-mysql" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-be-mongo" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-mongo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ZONE: MANAGEMENT -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <mxCell id="z-mgmt" value="MANAGEMENT ZONE" style="swimlane;startSize=30;fillColor=#f1f5f9;strokeColor=#64748b;fontStyle=1;fontSize=13;fontColor=#64748b;swimlaneLine=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1070" width="1560" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="monitoring" value="&lt;b&gt;🔗 Monitoring&lt;/b&gt;&#xa;Prometheus + Grafana (Existing)&#xa;Thêm: scrape target SECS Backend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" vertex="1" parent="z-mgmt">
+          <mxGeometry x="980" y="40" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend-title" value="LEGEND" style="text;html=1;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1230" width="100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-new" value="🆕 Thành phần MỚI — triển khai cùng SECS" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1260" width="340" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-reuse" value="🔄 Thành phần CŨ — tái sử dụng, không thay đổi" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1260" width="380" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-impact" value="🔗 Thành phần CŨ — bị tác động (thêm service account)" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1260" width="420" height="30" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

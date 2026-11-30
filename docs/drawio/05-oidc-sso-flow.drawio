@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="oidc-flow" name="2.4.5 SSO Keycloak — OIDC PKCE Flow">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="SSO Integration — OIDC PKCE Flow (Keycloak)" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1">
+          <mxGeometry x="100" y="20" width="970" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Swimlane headers -->
+        <mxCell id="lane-browser" value="&lt;b&gt;User Browser&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="80" width="80" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-fe" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;(Svelte)" style="swimlane;startSize=40;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="120" y="80" width="80" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-be" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;(Rust/Axum)" style="swimlane;startSize=40;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="220" y="80" width="80" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-kc" value="&lt;b&gt;Keycloak&lt;/b&gt;&#xa;(OIDC Provider)" style="swimlane;startSize=40;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="80" width="80" height="720" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="ll1" value="" style="endArrow=none;dashed=1;strokeColor=#1d4ed8;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="120" as="sourcePoint" />
+            <mxPoint x="60" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll2" value="" style="endArrow=none;dashed=1;strokeColor=#15803d;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="120" as="sourcePoint" />
+            <mxPoint x="160" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll3" value="" style="endArrow=none;dashed=1;strokeColor=#15803d;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="120" as="sourcePoint" />
+            <mxPoint x="260" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll4" value="" style="endArrow=none;dashed=1;strokeColor=#d97706;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="120" as="sourcePoint" />
+            <mxPoint x="360" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 1 -->
+        <mxCell id="note1" value="① User truy cập SECS" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f9ff;strokeColor=#0ea5e9;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="140" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="GET / (truy cập)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="175" as="sourcePoint" />
+            <mxPoint x="160" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a1r" value="Chưa có JWT → redirect /auth/login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="195" as="sourcePoint" />
+            <mxPoint x="60" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 2 -->
+        <mxCell id="note2" value="② Generate PKCE + redirect to Keycloak" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f9ff;strokeColor=#0ea5e9;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="225" width="320" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="GET /auth/login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="260" as="sourcePoint" />
+            <mxPoint x="260" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note-pkce" value="Generate:&#xa;• code_verifier (random)&#xa;• code_challenge = SHA256(verifier)&#xa;• state (CSRF token)" style="text;html=1;fontSize=9;fillColor=#fef9c3;strokeColor=#ca8a04;rounded=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="450" y="265" width="230" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a2r" value="302 Redirect → Keycloak login page&#xa;?response_type=code&amp;code_challenge=...&amp;state=..." style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="345" as="sourcePoint" />
+            <mxPoint x="60" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 3 -->
+        <mxCell id="note3" value="③ User đăng nhập tại Keycloak" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f9ff;strokeColor=#0ea5e9;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="375" width="280" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="Browser → Keycloak login form" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="410" as="sourcePoint" />
+            <mxPoint x="360" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3b" value="username + password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="430" as="sourcePoint" />
+            <mxPoint x="360" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3r" value="302 Redirect → /auth/callback?code=AUTH_CODE&amp;state=..." style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="455" as="sourcePoint" />
+            <mxPoint x="60" y="455" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 4 -->
+        <mxCell id="note4" value="④ SECS Backend exchange code → tokens" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f9ff;strokeColor=#0ea5e9;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="485" width="320" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="GET /auth/callback?code=...&amp;state=..." style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="60" y="525" as="sourcePoint" />
+            <mxPoint x="260" y="525" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4b" value="POST /token {code, code_verifier, client_secret}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="550" as="sourcePoint" />
+            <mxPoint x="360" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4r" value="{access_token, id_token, refresh_token}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="575" as="sourcePoint" />
+            <mxPoint x="260" y="575" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 5 -->
+        <mxCell id="note5" value="⑤ Verify + issue JWT + upsert user" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f9ff;strokeColor=#0ea5e9;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="605" width="280" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="note-verify" value="Verify:&#xa;• at_hash claim&#xa;• issuer, audience&#xa;• token expiry&#xa;Then: upsert user (sub, email)&#xa;Issue SECS JWT (HS256, 8h)" style="text;html=1;fontSize=9;fillColor=#fef9c3;strokeColor=#ca8a04;rounded=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="450" y="630" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="a5r" value="Set-Cookie: secs_session=JWT&#xa;302 Redirect → /dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="740" as="sourcePoint" />
+            <mxPoint x="60" y="740" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Keycloak config box -->
+        <mxCell id="kc-config" value="&lt;b&gt;Keycloak Client Config (secs-backend):&lt;/b&gt;&#xa;• Client Protocol: openid-connect&#xa;• Access Type: confidential&#xa;• Standard Flow: enabled&#xa;• PKCE Method: S256&#xa;• Valid Redirect URIs: https://secs.internal/auth/callback&#xa;• Web Origins: https://secs.internal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=10;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="400" width="380" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Env vars box -->
+        <mxCell id="env-vars" value="&lt;b&gt;Environment Variables:&lt;/b&gt;&#xa;OIDC_ISSUER_URL=https://sso.company.com/realms/secs&#xa;OIDC_CLIENT_ID=secs-backend&#xa;OIDC_CLIENT_SECRET=&lt;from Keycloak&gt;&#xa;OIDC_REDIRECT_URI=https://secs.internal/auth/callback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontSize=10;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="560" width="380" height="90" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

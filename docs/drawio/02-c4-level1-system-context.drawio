@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="c4-level1" name="2.4.3 C4 Level 1 — System Context">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="C4 Level 1 — System Context Diagram&#xa;SQL Execution Control System (SECS)" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1">
+          <mxGeometry x="184" y="20" width="800" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="[C4 Model — System Context]" style="text;html=1;fontStyle=2;fontSize=12;align=center;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="184" y="55" width="800" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════ USERS ═══════════ -->
+        <!-- Maker -->
+        <mxCell id="maker" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1">
+          <mxGeometry x="80" y="130" width="69" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="maker-label" value="&lt;b&gt;Maker&lt;/b&gt;&#xa;[Person]&#xa;&#xa;Nhân viên vận hành.&#xa;Soạn và submit&#xa;SQL request." style="text;html=1;align=center;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Checker -->
+        <mxCell id="checker" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1">
+          <mxGeometry x="80" y="380" width="69" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="checker-label" value="&lt;b&gt;Checker&lt;/b&gt;&#xa;[Person]&#xa;&#xa;Trưởng nhóm /&#xa;Quản lý. Review&#xa;và approve request." style="text;html=1;align=center;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="468" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Admin -->
+        <mxCell id="admin" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1">
+          <mxGeometry x="80" y="600" width="69" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-label" value="&lt;b&gt;Admin&lt;/b&gt;&#xa;[Person]&#xa;&#xa;Quản trị hệ thống.&#xa;Quản lý users,&#xa;DB connections." style="text;html=1;align=center;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="688" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════ SECS (Central System) ═══════════ -->
+        <mxCell id="secs-system" value="&lt;b style='font-size:16px'&gt;SECS&lt;/b&gt;&#xa;&lt;i&gt;[Software System]&lt;/i&gt;&#xa;&#xa;SQL Execution Control System&#xa;&#xa;Quản lý và kiểm soát thực thi&#xa;SQL trên môi trường production.&#xa;Áp dụng 4-eyes principle,&#xa;audit trail đầy đủ, và&#xa;RBAC theo từng database." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;fontSize=12;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="430" y="300" width="310" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════ EXTERNAL SYSTEMS ═══════════ -->
+        <!-- Keycloak -->
+        <mxCell id="ext-keycloak" value="&lt;b&gt;Keycloak (SSO)&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;OIDC Provider của tổ chức.&#xa;Xác thực người dùng.&#xa;SECS chỉ thêm 1 client mới." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=11;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="850" y="130" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Production DBs -->
+        <mxCell id="ext-dbs" value="&lt;b&gt;Production Databases&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;Oracle / PostgreSQL&#xa;MySQL / MongoDB&#xa;&#xa;Database đích. SECS thực thi&#xa;SQL thông qua service account." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=11;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="850" y="340" width="260" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- ManageEngine -->
+        <mxCell id="ext-itsm" value="&lt;b&gt;ManageEngine ServiceDesk Plus&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;ITSM của tổ chức.&#xa;SECS gọi API read-only&#xa;để lấy thông tin Change Request." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=11;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="850" y="580" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════ ARROWS — Users to SECS ═══════════ -->
+        <mxCell id="arr-maker-secs" value="HTTPS (Browser)&#xa;Soạn và submit SQL request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1168bd;fontStyle=0;fontSize=10;" edge="1" parent="1" source="maker" target="secs-system">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-checker-secs" value="HTTPS (Browser)&#xa;Review và approve request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1168bd;fontStyle=0;fontSize=10;" edge="1" parent="1" source="checker" target="secs-system">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-admin-secs" value="HTTPS (Browser)&#xa;Quản lý users, DB connections" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1168bd;fontStyle=0;fontSize=10;" edge="1" parent="1" source="admin" target="secs-system">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════ ARROWS — SECS to External ═══════════ -->
+        <mxCell id="arr-secs-kc" value="HTTPS / OIDC&#xa;Redirect đăng nhập,&#xa;exchange token, fetch JWKS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;fontStyle=0;fontSize=10;" edge="1" parent="1" source="secs-system" target="ext-keycloak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-secs-dbs" value="TCP / TLS (SQL Protocol)&#xa;Thực thi SQL sau khi approved&#xa;qua service account" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;fontStyle=0;fontSize=10;" edge="1" parent="1" source="secs-system" target="ext-dbs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arr-secs-itsm" value="HTTPS / REST API&#xa;Lấy thông tin Change Request&#xa;(read-only)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;fontStyle=0;fontSize=10;" edge="1" parent="1" source="secs-system" target="ext-itsm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Org boundary box -->
+        <mxCell id="org-boundary" value="TỔ CHỨC TÀI CHÍNH" style="swimlane;startSize=25;fillColor=none;strokeColor=#333333;strokeDashArray=8 4;fontStyle=1;fontSize=12;fontColor=#333333;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="90" width="1130" height="720" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

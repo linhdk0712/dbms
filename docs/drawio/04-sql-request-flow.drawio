@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="sql-flow" name="3. SQL Request Flow &amp; State Machine">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- PAGE 1: Sequence Diagram -->
+        <!-- ═══════════════════════════════════════════ -->
+
+        <mxCell id="title" value="SQL Request Workflow — Sequence Diagram" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="1200" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Swimlane headers -->
+        <mxCell id="lane-maker" value="&lt;b&gt;Maker&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=13;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="80" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-be" value="&lt;b&gt;SECS Backend&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=13;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="140" y="80" width="80" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-pg" value="&lt;b&gt;PostgreSQL (nội bộ)&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#faf5ff;strokeColor=#7c3aed;fontStyle=1;fontSize=13;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="240" y="80" width="80" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-checker" value="&lt;b&gt;Checker&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=13;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="80" width="80" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-db" value="&lt;b&gt;Database Đích&lt;/b&gt;" style="swimlane;startSize=40;fillColor=#fee2e2;strokeColor=#dc2626;fontStyle=1;fontSize=13;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="440" y="80" width="80" height="980" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="ll-maker" value="" style="endArrow=none;dashed=1;strokeColor=#1d4ed8;" edge="1" parent="1">
+          <mxGeometry x="80" y="120" relative="1" as="geometry">
+            <Array as="points" />
+            <mxPoint x="80" y="1060" as="targetPoint" />
+            <mxPoint x="80" y="120" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll-be" value="" style="endArrow=none;dashed=1;strokeColor=#15803d;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="120" as="sourcePoint" />
+            <mxPoint x="180" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll-pg" value="" style="endArrow=none;dashed=1;strokeColor=#7c3aed;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="120" as="sourcePoint" />
+            <mxPoint x="280" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll-checker" value="" style="endArrow=none;dashed=1;strokeColor=#d97706;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="120" as="sourcePoint" />
+            <mxPoint x="380" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll-db" value="" style="endArrow=none;dashed=1;strokeColor=#dc2626;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="120" as="sourcePoint" />
+            <mxPoint x="480" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ─── Step 1: Create Request ─── -->
+        <mxCell id="step1-label" value="1. Maker tạo SQL Request" style="text;html=1;fontStyle=1;fontSize=11;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="150" width="250" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-a1" value="POST /api/v1/requests&#xa;{sql, description, database_id}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="195" as="sourcePoint" />
+            <mxPoint x="180" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-a2" value="INSERT sql_requests (status=DRAFT)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="215" as="sourcePoint" />
+            <mxPoint x="280" y="215" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-a3" value="201 Created {id, status: DRAFT}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;endFill=0;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="235" as="sourcePoint" />
+            <mxPoint x="80" y="235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ─── Step 2: Submit ─── -->
+        <mxCell id="step2-label" value="2. Maker submit request" style="text;html=1;fontStyle=1;fontSize=11;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="265" width="250" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-a1" value="POST /requests/:id/submit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="310" as="sourcePoint" />
+            <mxPoint x="180" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-a2" value="UPDATE status=PENDING" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="330" as="sourcePoint" />
+            <mxPoint x="280" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-a3" value="INSERT audit_log (SUBMITTED)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="350" as="sourcePoint" />
+            <mxPoint x="280" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-a4" value="200 OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontSize=9;endArrow=open;endFill=0;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="370" as="sourcePoint" />
+            <mxPoint x="80" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ─── Step 3: Checker reviews ─── -->
+        <mxCell id="step3-label" value="3. Checker lấy danh sách pending" style="text;html=1;fontStyle=1;fontSize=11;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="400" width="300" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-a1" value="GET /approvals/pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="445" as="sourcePoint" />
+            <mxPoint x="180" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-a2" value="[...pending requests]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;endFill=0;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="465" as="sourcePoint" />
+            <mxPoint x="380" y="465" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ─── Step 4: Approve ─── -->
+        <mxCell id="step4-label" value="4. Checker approve → SECS thực thi" style="text;html=1;fontStyle=1;fontSize=11;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="495" width="320" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-a1" value="POST /approvals/:id/approve" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="540" as="sourcePoint" />
+            <mxPoint x="180" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-check" value="4-eyes check&#xa;(approved_by ≠ created_by)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="565" as="sourcePoint" />
+            <mxPoint x="280" y="565" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a2" value="UPDATE status=APPROVED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="590" as="sourcePoint" />
+            <mxPoint x="280" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a3" value="INSERT audit_log (APPROVED)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="615" as="sourcePoint" />
+            <mxPoint x="280" y="615" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a4" value="execute_sql() — TLS — transaction wrap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="645" as="sourcePoint" />
+            <mxPoint x="480" y="645" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a5" value="{rows_affected} hoặc error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;fontSize=9;endArrow=open;endFill=0;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="670" as="sourcePoint" />
+            <mxPoint x="180" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a6" value="UPDATE status=EXECUTED, INSERT audit EXECUTED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7c3aed;fontSize=9;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="695" as="sourcePoint" />
+            <mxPoint x="280" y="695" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-a7" value="200 {status: EXECUTED, rows_affected}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;fontSize=9;endArrow=open;endFill=0;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="720" as="sourcePoint" />
+            <mxPoint x="380" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ─── State Machine ─── -->
+        <mxCell id="sm-title" value="State Machine — SqlRequest" style="text;html=1;fontStyle=1;fontSize=14;align=center;" vertex="1" parent="1">
+          <mxGeometry x="700" y="80" width="400" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sm-draft" value="DRAFT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="820" y="140" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-pending" value="PENDING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="140" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-approved" value="APPROVED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="140" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-executed" value="EXECUTED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#15803d;fontColor=#ffffff;strokeColor=#166534;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="140" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-rejected" value="REJECTED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="280" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-cancelled" value="CANCELLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="820" y="280" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-failed" value="FAILED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dc2626;fontColor=#ffffff;strokeColor=#b91c1c;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="280" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- State transitions -->
+        <mxCell id="t-draft-pending" value="submit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1d4ed8;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-draft" target="sm-pending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-pending-approved" value="approve (đủ levels)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-approved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-approved-executed" value="execute OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-approved" target="sm-executed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-approved-failed" value="execute FAIL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-approved" target="sm-failed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-pending-rejected" value="reject" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-rejected">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-pending-cancelled" value="cancel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748b;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-cancelled">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

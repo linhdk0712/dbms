@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="deployment-env" name="2.4.7 Deployment — DEV, UAT, PROD">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="SECS — Deployment Environments (DEV / UAT / PROD)" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1">
+          <mxGeometry x="227" y="20" width="1200" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ════════════ DEV ════════════ -->
+        <mxCell id="dev-zone" value="DEV Environment&#xa;Mục đích: Developer local + CI/CD" style="swimlane;startSize=50;fillColor=#f0fdf4;strokeColor=#15803d;fontStyle=1;fontSize=14;fontColor=#15803d;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="480" height="460" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dev-fe" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;Svelte Dev Server&#xa;0.1 vCPU / 128MB&#xa;Port: 5173" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="dev-zone">
+          <mxGeometry x="30" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-be" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;Rust/Axum (cargo run)&#xa;0.5 vCPU / 512MB&#xa;Port: 3000" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="dev-zone">
+          <mxGeometry x="260" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-pg" value="&lt;b&gt;SECS PostgreSQL&lt;/b&gt;&#xa;Docker Container&#xa;0.5 vCPU / 512MB&#xa;10 GB SSD  Port: 5432" style="shape=mxgraph.flowchart.database;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;whiteSpace=wrap;html=1;align=left;spacingLeft=8;" vertex="1" parent="dev-zone">
+          <mxGeometry x="30" y="210" width="190" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-kc" value="&lt;b&gt;Keycloak&lt;/b&gt;&#xa;Docker Container (local)&#xa;0.5 vCPU / 512MB&#xa;Port: 8080" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="dev-zone">
+          <mxGeometry x="260" y="210" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-dbs" value="&lt;b&gt;Target DBs (local containers)&lt;/b&gt;&#xa;MySQL :3306  |  MongoDB :27017&#xa;PostgreSQL :5433  |  (Oracle: mock)&#xa;DISABLE_TARGET_DB_TLS=true" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="dev-zone">
+          <mxGeometry x="30" y="360" width="420" height="70" as="geometry" />
+        </mxCell>
+        <!-- Dev sizing summary -->
+        <mxCell id="dev-total" value="Tổng: ~1.5 vCPU | ~1.7 GB RAM | 10 GB Storage" style="text;html=1;fontSize=10;fontStyle=2;fillColor=#dcfce7;strokeColor=#15803d;rounded=1;" vertex="1" parent="dev-zone">
+          <mxGeometry x="30" y="435" width="420" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ════════════ UAT ════════════ -->
+        <mxCell id="uat-zone" value="UAT Environment&#xa;Mục đích: Nghiệm thu, regression test" style="swimlane;startSize=50;fillColor=#fefce8;strokeColor=#ca8a04;fontStyle=1;fontSize=14;fontColor=#ca8a04;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="80" width="480" height="460" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uat-fe" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;Svelte + Nginx&#xa;0.5 vCPU / 256MB&#xa;Port: 443" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="uat-zone">
+          <mxGeometry x="30" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uat-be" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;Rust/Axum&#xa;1 vCPU / 1GB&#xa;Port: 3000" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="uat-zone">
+          <mxGeometry x="260" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uat-pg" value="&lt;b&gt;SECS PostgreSQL&lt;/b&gt;&#xa;Standalone Instance&#xa;2 vCPU / 2GB&#xa;50 GB SSD  Port: 5432" style="shape=mxgraph.flowchart.database;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;whiteSpace=wrap;html=1;align=left;spacingLeft=8;" vertex="1" parent="uat-zone">
+          <mxGeometry x="30" y="210" width="190" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="uat-kc" value="&lt;b&gt;Keycloak (Shared)&lt;/b&gt;&#xa;Org UAT Keycloak&#xa;Realm UAT&#xa;Existing — không thay đổi" style="rounded=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="uat-zone">
+          <mxGeometry x="260" y="210" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uat-dbs" value="&lt;b&gt;Target DBs (Anonymized subset từ PROD)&lt;/b&gt;&#xa;Oracle UAT  |  PostgreSQL UAT&#xa;MySQL UAT  |  MongoDB UAT&#xa;TLS: bắt buộc" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="uat-zone">
+          <mxGeometry x="30" y="360" width="420" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uat-total" value="Tổng: ~3.5 vCPU | ~3.3 GB RAM | 50 GB Storage" style="text;html=1;fontSize=10;fontStyle=2;fillColor=#fefce8;strokeColor=#ca8a04;rounded=1;" vertex="1" parent="uat-zone">
+          <mxGeometry x="30" y="435" width="420" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ════════════ PROD ════════════ -->
+        <mxCell id="prod-zone" value="PROD Environment&#xa;Mục đích: Vận hành thực tế (~100 users, ~200 req/ngày)" style="swimlane;startSize=50;fillColor=#fef2f2;strokeColor=#dc2626;fontStyle=1;fontSize=14;fontColor=#dc2626;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="80" width="540" height="460" as="geometry" />
+        </mxCell>
+
+        <!-- Load Balancer -->
+        <mxCell id="prod-lb" value="&lt;b&gt;Load Balancer&lt;/b&gt;&#xa;(Shared org infra)&#xa;HA — Active/Active" style="shape=mxgraph.cisco.routers.router;fillColor=#f1f5f9;strokeColor=#64748b;fontSize=10;whiteSpace=wrap;html=1;" vertex="1" parent="prod-zone">
+          <mxGeometry x="210" y="60" width="80" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- FE x2 -->
+        <mxCell id="prod-fe1" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;Instance 1&#xa;0.5 vCPU / 256MB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="30" y="160" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="prod-fe2" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;Instance 2&#xa;0.5 vCPU / 256MB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="310" y="160" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- BE x2 -->
+        <mxCell id="prod-be1" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;Instance 1&#xa;2 vCPU / 2GB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="30" y="260" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="prod-be2" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;Instance 2&#xa;2 vCPU / 2GB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="310" y="260" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- PG Primary + Standby -->
+        <mxCell id="prod-pg-primary" value="&lt;b&gt;SECS PostgreSQL&lt;/b&gt;&#xa;Primary&#xa;4 vCPU / 8GB / 500GB SSD" style="shape=mxgraph.flowchart.database;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;whiteSpace=wrap;html=1;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="30" y="360" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="prod-pg-standby" value="&lt;b&gt;SECS PostgreSQL&lt;/b&gt;&#xa;Standby (HA)&#xa;4 vCPU / 8GB / 500GB SSD" style="shape=mxgraph.flowchart.database;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;whiteSpace=wrap;html=1;align=left;spacingLeft=8;" vertex="1" parent="prod-zone">
+          <mxGeometry x="310" y="360" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Replication arrow -->
+        <mxCell id="prod-repl" value="Streaming Replication" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;fontSize=9;dashed=1;" edge="1" parent="prod-zone" source="prod-pg-primary" target="prod-pg-standby">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="prod-total" value="Tổng (SECS): ~9 vCPU | ~18 GB RAM | 500 GB Storage — 2x HA" style="text;html=1;fontSize=10;fontStyle=2;fillColor=#fef2f2;strokeColor=#dc2626;rounded=1;" vertex="1" parent="prod-zone">
+          <mxGeometry x="30" y="435" width="490" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ════════════ Comparison table ════════════ -->
+        <mxCell id="cmp-title" value="Khác biệt cấu hình giữa các môi trường" style="text;html=1;fontStyle=1;fontSize=14;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="580" width="1580" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Header row -->
+        <mxCell id="th0" value="Tiêu chí" style="rounded=0;fillColor=#1e293b;fontColor=#ffffff;fontStyle=1;fontSize=11;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="40" y="618" width="220" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="th1" value="DEV" style="rounded=0;fillColor=#15803d;fontColor=#ffffff;fontStyle=1;fontSize=12;strokeColor=#166534;" vertex="1" parent="1">
+          <mxGeometry x="260" y="618" width="430" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="th2" value="UAT" style="rounded=0;fillColor=#ca8a04;fontColor=#ffffff;fontStyle=1;fontSize=12;strokeColor=#92400e;" vertex="1" parent="1">
+          <mxGeometry x="690" y="618" width="430" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="th3" value="PROD" style="rounded=0;fillColor=#dc2626;fontColor=#ffffff;fontStyle=1;fontSize=12;strokeColor=#b91c1c;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="618" width="500" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Rows -->
+        <mxCell id="r1c0" value="Database đích" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="653" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r1c1" value="Local Docker containers" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="653" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r1c2" value="Anonymized subset từ PROD" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="653" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r1c3" value="Production databases thực tế" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="653" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r2c0" value="Keycloak" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="683" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r2c1" value="Local Docker container" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="683" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r2c2" value="Org Keycloak — UAT Realm" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="683" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r2c3" value="Org Keycloak — PROD Realm" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="683" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r3c0" value="TLS (target DBs)" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="713" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r3c1" value="Tắt (DISABLE_TARGET_DB_TLS=true)" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="713" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r3c2" value="Bắt buộc" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="713" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r3c3" value="Bắt buộc" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="713" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r4c0" value="ManageEngine CR" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="743" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r4c1" value="Tắt (MANAGEENGINE_ENABLED=false)" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="743" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r4c2" value="Test server ManageEngine" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="743" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r4c3" value="PROD server ManageEngine" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="743" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r5c0" value="Log level" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="773" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r5c1" value="debug" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="773" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r5c2" value="info" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="773" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r5c3" value="info" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="773" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r6c0" value="High Availability" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="803" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r6c1" value="Không (single instance)" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="803" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r6c2" value="Không (single instance)" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="803" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r6c3" value="Có (2x BE + 2x FE + PG Primary/Standby)" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="803" width="500" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="r7c0" value="Sizing tổng cộng" style="rounded=0;fillColor=#f1f5f9;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="833" width="220" height="30" as="geometry"/></mxCell>
+        <mxCell id="r7c1" value="~1.5 vCPU | ~1.7 GB | 10 GB" style="rounded=0;fillColor=#bbf7d0;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="260" y="833" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r7c2" value="~3.5 vCPU | ~3.3 GB | 50 GB" style="rounded=0;fillColor=#fef9c3;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="833" width="430" height="30" as="geometry"/></mxCell>
+        <mxCell id="r7c3" value="~9 vCPU | ~18 GB | 500 GB (HA)" style="rounded=0;fillColor=#fecaca;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1120" y="833" width="500" height="30" as="geometry"/></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

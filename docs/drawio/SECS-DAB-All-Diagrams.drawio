@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-01-01T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECS DAB — All Diagrams (5 pages)
+       Import file này vào draw.io để có tất cả sơ đồ trong 1 file.
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <diagram id="network-zones" name="① Network Zone Model">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="z-internet" value="INTERNET ZONE" style="swimlane;startSize=30;fillColor=#f8d7da;strokeColor=#c0392b;fontStyle=1;fontSize=13;fontColor=#c0392b;swimlaneLine=1;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="1560" height="100" as="geometry" /></mxCell>
+        <mxCell id="internet-note" value="Không có thành phần SECS tại đây — toàn bộ hệ thống nằm trong mạng nội bộ" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontStyle=2;fontSize=12;fontColor=#7f1d1d;" vertex="1" parent="z-internet"><mxGeometry x="380" y="35" width="800" height="30" as="geometry" /></mxCell>
+        <mxCell id="user-maker" value="Maker" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet"><mxGeometry x="80" y="25" width="50" height="50" as="geometry" /></mxCell>
+        <mxCell id="user-checker" value="Checker" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet"><mxGeometry x="200" y="25" width="50" height="50" as="geometry" /></mxCell>
+        <mxCell id="user-admin" value="Admin" style="shape=mxgraph.cisco.computers_and_peripherals.pc;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=10;" vertex="1" parent="z-internet"><mxGeometry x="320" y="25" width="50" height="50" as="geometry" /></mxCell>
+
+        <mxCell id="arr-i-d" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1d4ed8;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-internet" target="z-dmz"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="z-dmz" value="DMZ — Demilitarized Zone" style="swimlane;startSize=30;fillColor=#fff3cd;strokeColor=#d97706;fontStyle=1;fontSize=13;fontColor=#b45309;swimlaneLine=1;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="1560" height="150" as="geometry" /></mxCell>
+        <mxCell id="reverse-proxy" value="&lt;b&gt;Reverse Proxy / WAF&lt;/b&gt; — Nginx + ModSecurity&#xa;• TLS termination (HTTPS :443)  • Request filtering  • Rate limiting  • Virtual host routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" vertex="1" parent="z-dmz"><mxGeometry x="430" y="40" width="700" height="80" as="geometry" /></mxCell>
+
+        <mxCell id="arr-d-i" value="HTTPS (internal)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#15803d;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-dmz" target="z-internal"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="z-internal" value="INTERNAL ZONE — Application Tier  🆕 SECS mới triển khai" style="swimlane;startSize=30;fillColor=#f0fdf4;strokeColor=#15803d;fontStyle=1;fontSize=13;fontColor=#15803d;swimlaneLine=1;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="420" width="1560" height="260" as="geometry" /></mxCell>
+        <mxCell id="secs-fe" value="&lt;b&gt;🆕 SECS Frontend&lt;/b&gt;&#xa;Svelte 4 + Nginx&#xa;Port: 80 / 443&#xa;• SPA  • Role UI  • SQL editor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal"><mxGeometry x="80" y="50" width="260" height="140" as="geometry" /></mxCell>
+        <mxCell id="secs-be" value="&lt;b&gt;🆕 SECS Backend&lt;/b&gt;&#xa;Rust / Axum  Port: 3000&#xa;• api/ handlers  • auth/ JWT+OIDC&#xa;• db/ layer  • executor/ SQL&#xa;• Rate limiting  • Security headers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal"><mxGeometry x="460" y="50" width="300" height="160" as="geometry" /></mxCell>
+        <mxCell id="keycloak" value="&lt;b&gt;🔄 Keycloak (SSO)&lt;/b&gt;&#xa;Existing  Port: 8080&#xa;• OIDC Provider&#xa;• Realm: &lt;org-realm&gt;&#xa;• Client mới: secs-backend&#xa;• PKCE: S256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal"><mxGeometry x="980" y="50" width="260" height="140" as="geometry" /></mxCell>
+        <mxCell id="manageengine" value="&lt;b&gt;🔗 ManageEngine&lt;/b&gt;&#xa;ServiceDesk Plus :443&#xa;• Existing ITSM&#xa;• SECS API read-only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="z-internal"><mxGeometry x="1340" y="50" width="180" height="140" as="geometry" /></mxCell>
+        <mxCell id="arr-fe-be" value="HTTPS /api/v1/" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#15803d;fontSize=10;" edge="1" parent="z-internal" source="secs-fe" target="secs-be"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-kc" value="OIDC HTTPS :8080" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ca8a04;fontSize=10;" edge="1" parent="z-internal" source="secs-be" target="keycloak"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-me" value="REST HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ca8a04;fontSize=10;" edge="1" parent="z-internal" source="secs-be" target="manageengine"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="arr-i-p" value="SQL over TLS" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;fontStyle=1;fontSize=10;" edge="1" parent="1" source="z-internal" target="z-proddata"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="z-proddata" value="PRODUCTION DATA ZONE  ⚠️ Existing — SECS kết nối vào" style="swimlane;startSize=30;fillColor=#faf5ff;strokeColor=#7c3aed;fontStyle=1;fontSize=13;fontColor=#7c3aed;swimlaneLine=1;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="760" width="1560" height="240" as="geometry" /></mxCell>
+        <mxCell id="secs-pg" value="&lt;b&gt;🆕 SECS PostgreSQL&lt;/b&gt;&#xa;secs_db — Port: 5432&#xa;• users, sql_requests&#xa;• audit_log (append-only)&#xa;• Chỉ từ SECS Backend" style="shape=mxgraph.flowchart.database;fillColor=#ede9fe;strokeColor=#7c3aed;fontSize=11;align=left;spacingLeft=8;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata"><mxGeometry x="80" y="40" width="230" height="150" as="geometry" /></mxCell>
+        <mxCell id="db-oracle" value="&lt;b&gt;🔗 Oracle RAC&lt;/b&gt;&#xa;Target  Port: 1521 TCPS&#xa;+ secs_oracle_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata"><mxGeometry x="410" y="40" width="210" height="150" as="geometry" /></mxCell>
+        <mxCell id="db-pg" value="&lt;b&gt;🔗 PostgreSQL Cluster&lt;/b&gt;&#xa;Target  Port: 5432 TLS&#xa;+ secs_pg_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata"><mxGeometry x="680" y="40" width="210" height="150" as="geometry" /></mxCell>
+        <mxCell id="db-mysql" value="&lt;b&gt;🔗 MySQL Cluster&lt;/b&gt;&#xa;Target  Port: 3306 TLS&#xa;+ secs_mysql_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata"><mxGeometry x="950" y="40" width="210" height="150" as="geometry" /></mxCell>
+        <mxCell id="db-mongo" value="&lt;b&gt;🔗 MongoDB ReplicaSet&lt;/b&gt;&#xa;Target  Port: 27017 TLS&#xa;+ secs_mongo_svc" style="shape=mxgraph.flowchart.database;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="z-proddata"><mxGeometry x="1220" y="40" width="210" height="150" as="geometry" /></mxCell>
+
+        <mxCell id="arr-be-secspg" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;" edge="1" parent="1" source="secs-be" target="secs-pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-or" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-oracle"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-pg2" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-my" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-mysql"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-be-mo" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;" edge="1" parent="1" source="secs-be" target="db-mongo"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="z-mgmt" value="MANAGEMENT ZONE" style="swimlane;startSize=30;fillColor=#f1f5f9;strokeColor=#64748b;fontStyle=1;fontSize=13;fontColor=#64748b;swimlaneLine=1;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="1060" width="1560" height="120" as="geometry" /></mxCell>
+        <mxCell id="monitoring" value="&lt;b&gt;🔗 Monitoring&lt;/b&gt; — Prometheus + Grafana (Existing)  |  Thêm: scrape target SECS Backend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" vertex="1" parent="z-mgmt"><mxGeometry x="430" y="30" width="700" height="60" as="geometry" /></mxCell>
+
+        <mxCell id="leg1" value="🆕 MỚI" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1210" width="140" height="30" as="geometry" /></mxCell>
+        <mxCell id="leg2" value="🔄 CŨ — Giữ nguyên" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="1210" width="200" height="30" as="geometry" /></mxCell>
+        <mxCell id="leg3" value="🔗 CŨ — Bị tác động (thêm service account)" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;" vertex="1" parent="1"><mxGeometry x="420" y="1210" width="380" height="30" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="c4-l1" name="② C4 Level 1 — System Context">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="title" value="C4 Level 1 — System Context Diagram" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1"><mxGeometry x="184" y="20" width="800" height="30" as="geometry" /></mxCell>
+        <mxCell id="org" value="TỔ CHỨC TÀI CHÍNH" style="swimlane;startSize=25;fillColor=none;strokeColor=#333;strokeDashArray=8 4;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="20" y="80" width="1130" height="720" as="geometry" /></mxCell>
+        <mxCell id="maker" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1"><mxGeometry x="60" y="160" width="60" height="70" as="geometry" /></mxCell>
+        <mxCell id="maker-l" value="&lt;b&gt;Maker&lt;/b&gt;&#xa;[Person]&#xa;Soạn và submit SQL" style="text;html=1;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="30" y="240" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="checker" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1"><mxGeometry x="60" y="380" width="60" height="70" as="geometry" /></mxCell>
+        <mxCell id="checker-l" value="&lt;b&gt;Checker&lt;/b&gt;&#xa;[Person]&#xa;Review và approve" style="text;html=1;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="30" y="460" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="admin" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1"><mxGeometry x="60" y="590" width="60" height="70" as="geometry" /></mxCell>
+        <mxCell id="admin-l" value="&lt;b&gt;Admin&lt;/b&gt;&#xa;[Person]&#xa;Quản trị hệ thống" style="text;html=1;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="30" y="670" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="secs" value="&lt;b style='font-size:16px'&gt;SECS&lt;/b&gt;&#xa;&lt;i&gt;[Software System]&lt;/i&gt;&#xa;&#xa;SQL Execution Control System&#xa;&#xa;Quản lý và kiểm soát thực thi SQL&#xa;trên môi trường production.&#xa;Áp dụng 4-eyes principle,&#xa;audit trail, RBAC per database." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;fontSize=12;arcSize=5;" vertex="1" parent="1"><mxGeometry x="430" y="300" width="310" height="200" as="geometry" /></mxCell>
+        <mxCell id="kc" value="&lt;b&gt;Keycloak (SSO)&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;OIDC Provider của tổ chức.&#xa;Xác thực người dùng." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666;fontSize=11;arcSize=5;" vertex="1" parent="1"><mxGeometry x="850" y="130" width="250" height="110" as="geometry" /></mxCell>
+        <mxCell id="dbs" value="&lt;b&gt;Production Databases&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;Oracle / PostgreSQL&#xa;MySQL / MongoDB&#xa;SECS thực thi SQL qua service account." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666;fontSize=11;arcSize=5;" vertex="1" parent="1"><mxGeometry x="850" y="330" width="250" height="140" as="geometry" /></mxCell>
+        <mxCell id="itsm" value="&lt;b&gt;ManageEngine ServiceDesk Plus&lt;/b&gt;&#xa;[Software System — Existing]&#xa;&#xa;ITSM. SECS gọi API read-only&#xa;để lấy thông tin Change Request." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666;fontSize=11;arcSize=5;" vertex="1" parent="1"><mxGeometry x="850" y="570" width="250" height="110" as="geometry" /></mxCell>
+        <mxCell id="a1" value="HTTPS (Browser)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1168bd;fontSize=10;" edge="1" parent="1" source="maker" target="secs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a2" value="HTTPS (Browser)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1168bd;fontSize=10;" edge="1" parent="1" source="checker" target="secs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a3" value="HTTPS (Browser)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1168bd;fontSize=10;" edge="1" parent="1" source="admin" target="secs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a4" value="HTTPS / OIDC — token exchange" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#666;fontSize=10;" edge="1" parent="1" source="secs" target="kc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a5" value="TCP / TLS — SQL execution" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#666;fontSize=10;" edge="1" parent="1" source="secs" target="dbs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a6" value="HTTPS / REST API (read-only)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#666;fontSize=10;" edge="1" parent="1" source="secs" target="itsm"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="c4-l2" name="③ C4 Level 2 — Container">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="title" value="C4 Level 2 — Container Diagram — SECS" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1"><mxGeometry x="327" y="20" width="1000" height="30" as="geometry" /></mxCell>
+        <mxCell id="user" value="" style="shape=mxgraph.c4.person2;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;" vertex="1" parent="1"><mxGeometry x="40" y="210" width="60" height="70" as="geometry" /></mxCell>
+        <mxCell id="user-l" value="&lt;b&gt;Maker / Checker / Admin&lt;/b&gt;" style="text;html=1;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="10" y="288" width="120" height="25" as="geometry" /></mxCell>
+        <mxCell id="secs-b" value="SECS System" style="swimlane;startSize=25;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeDashArray=6 3;fontStyle=1;fontSize=12;fontColor=#1d4ed8;" vertex="1" parent="1"><mxGeometry x="200" y="100" width="900" height="750" as="geometry" /></mxCell>
+        <mxCell id="c-fe" value="&lt;b&gt;SECS Frontend&lt;/b&gt;&#xa;&lt;i&gt;[Svelte 4 + Vite + Nginx]&lt;/i&gt;&#xa;• SPA  • Role-based UI&#xa;• CodeMirror SQL editor&#xa;• WebSocket notifications&#xa;Port: 80 / 443" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;fontSize=11;arcSize=5;" vertex="1" parent="secs-b"><mxGeometry x="40" y="80" width="250" height="180" as="geometry" /></mxCell>
+        <mxCell id="c-be" value="&lt;b&gt;SECS Backend&lt;/b&gt;&#xa;&lt;i&gt;[Rust / Axum]&lt;/i&gt;&#xa;• api/ — HTTP handlers&#xa;• auth/ — JWT + OIDC&#xa;• db/ — PostgreSQL queries&#xa;• executor/ — SQL on target DBs&#xa;Port: 3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;fontSize=11;arcSize=5;" vertex="1" parent="secs-b"><mxGeometry x="360" y="80" width="260" height="210" as="geometry" /></mxCell>
+        <mxCell id="c-db" value="&lt;b&gt;SECS PostgreSQL&lt;/b&gt;&#xa;&lt;i&gt;[PostgreSQL 16]&lt;/i&gt;&#xa;• users, sql_requests&#xa;• audit_log (append-only)&#xa;• database_connections&#xa;• user_db_permissions&#xa;• data_query_requests&#xa;Port: 5432" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0e5695;fontSize=11;" vertex="1" parent="secs-b"><mxGeometry x="360" y="390" width="260" height="260" as="geometry" /></mxCell>
+        <mxCell id="arr-febe" value="HTTPS /api/v1/" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ffffff;fontColor=#ffffff;fontSize=10;" edge="1" parent="secs-b" source="c-fe" target="c-be"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="arr-bedb" value="TCP :5432 (sqlx)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ffffff;fontColor=#ffffff;fontSize=10;" edge="1" parent="secs-b" source="c-be" target="c-db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext-kc" value="&lt;b&gt;Keycloak (SSO)&lt;/b&gt;&#xa;[External — Existing]&#xa;OIDC Provider  Port: 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;arcSize=5;" vertex="1" parent="1"><mxGeometry x="1200" y="130" width="250" height="110" as="geometry" /></mxCell>
+        <mxCell id="ext-or" value="&lt;b&gt;Oracle RAC&lt;/b&gt;&#xa;Port: 1521 TCPS" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1200" y="310" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="ext-pg2" value="&lt;b&gt;PostgreSQL Cluster&lt;/b&gt;&#xa;Port: 5432 TLS" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1200" y="430" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="ext-my" value="&lt;b&gt;MySQL Cluster&lt;/b&gt;&#xa;Port: 3306 TLS" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1200" y="550" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="ext-mo" value="&lt;b&gt;MongoDB ReplicaSet&lt;/b&gt;&#xa;Port: 27017 TLS" style="shape=mxgraph.flowchart.database;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1200" y="670" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="ext-me" value="&lt;b&gt;ManageEngine&lt;/b&gt;&#xa;[External — Existing]&#xa;REST API  HTTPS :443" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999;fontColor=#fff;strokeColor=#666;fontSize=11;arcSize=5;" vertex="1" parent="1"><mxGeometry x="1200" y="800" width="250" height="90" as="geometry" /></mxCell>
+        <mxCell id="au1" value="HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1168bd;fontSize=10;" edge="1" parent="1" source="user" target="c-fe"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au2" value="OIDC HTTPS :8080" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#666;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-kc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au3" value="TCPS :1521" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-or"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au4" value="TLS :5432" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-pg2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au5" value="TLS :3306" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-my"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au6" value="TLS :27017" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-mo"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="au7" value="REST HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#666;fontSize=10;" edge="1" parent="1" source="c-be" target="ext-me"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="sql-flow" name="④ SQL Request Flow &amp; State Machine">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="title" value="SQL Request Workflow — Sequence + State Machine" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1"><mxGeometry x="200" y="20" width="1200" height="30" as="geometry" /></mxCell>
+
+        <!-- State Machine -->
+        <mxCell id="sm-t" value="State Machine — SqlRequest" style="text;html=1;fontStyle=1;fontSize=14;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="70" width="400" height="25" as="geometry" /></mxCell>
+        <mxCell id="sm-draft" value="DRAFT" style="rounded=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="40" y="120" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-pending" value="PENDING" style="rounded=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="240" y="120" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-approved" value="APPROVED" style="rounded=1;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="440" y="120" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-executed" value="EXECUTED" style="rounded=1;fillColor=#15803d;fontColor=#fff;strokeColor=#166534;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="640" y="120" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-rejected" value="REJECTED" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="240" y="260" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-cancelled" value="CANCELLED" style="rounded=1;fillColor=#f1f5f9;strokeColor=#64748b;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="40" y="260" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="sm-failed" value="FAILED" style="rounded=1;fillColor=#dc2626;fontColor=#fff;strokeColor=#b91c1c;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="640" y="260" width="120" height="50" as="geometry" /></mxCell>
+        <mxCell id="t1" value="submit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1d4ed8;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-draft" target="sm-pending"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="t2" value="approve (đủ levels)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#15803d;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-approved"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="t3" value="execute OK" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#15803d;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-approved" target="sm-executed"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="t4" value="execute FAIL" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-approved" target="sm-failed"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="t5" value="reject" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-rejected"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="t6" value="cancel" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#64748b;fontStyle=1;fontSize=11;" edge="1" parent="1" source="sm-pending" target="sm-cancelled"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Sequence Diagram -->
+        <mxCell id="seq-t" value="Sequence Diagram — SQL Request Workflow" style="text;html=1;fontStyle=1;fontSize=14;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="360" width="500" height="25" as="geometry" /></mxCell>
+
+        <!-- Lane headers -->
+        <mxCell id="lh1" value="&lt;b&gt;Maker&lt;/b&gt;" style="swimlane;startSize=35;fillColor=#dbeafe;strokeColor=#1d4ed8;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1"><mxGeometry x="40" y="400" width="70" height="740" as="geometry" /></mxCell>
+        <mxCell id="lh2" value="&lt;b&gt;SECS Backend&lt;/b&gt;" style="swimlane;startSize=35;fillColor=#dcfce7;strokeColor=#15803d;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1"><mxGeometry x="130" y="400" width="70" height="740" as="geometry" /></mxCell>
+        <mxCell id="lh3" value="&lt;b&gt;PostgreSQL&lt;/b&gt;" style="swimlane;startSize=35;fillColor=#faf5ff;strokeColor=#7c3aed;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1"><mxGeometry x="220" y="400" width="70" height="740" as="geometry" /></mxCell>
+        <mxCell id="lh4" value="&lt;b&gt;Checker&lt;/b&gt;" style="swimlane;startSize=35;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1"><mxGeometry x="310" y="400" width="70" height="740" as="geometry" /></mxCell>
+        <mxCell id="lh5" value="&lt;b&gt;DB Đích&lt;/b&gt;" style="swimlane;startSize=35;fillColor=#fee2e2;strokeColor=#dc2626;fontStyle=1;fontSize=12;horizontal=0;" vertex="1" parent="1"><mxGeometry x="400" y="400" width="70" height="740" as="geometry" /></mxCell>
+
+        <!-- Sequence steps -->
+        <mxCell id="s1" value="POST /requests {sql, description, database_id}" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1d4ed8;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="75" y="470" as="sourcePoint"/><mxPoint x="165" y="470" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s2" value="INSERT sql_requests (DRAFT)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="490" as="sourcePoint"/><mxPoint x="255" y="490" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s3" value="201 Created" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1d4ed8;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="510" as="sourcePoint"/><mxPoint x="75" y="510" as="targetPoint"/></mxGeometry></mxCell>
+
+        <mxCell id="note-submit" value="submit →" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1"><mxGeometry x="510" y="545" width="120" height="20" as="geometry" /></mxCell>
+        <mxCell id="s4" value="POST /requests/:id/submit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1d4ed8;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="75" y="575" as="sourcePoint"/><mxPoint x="165" y="575" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s5" value="UPDATE PENDING + INSERT audit SUBMITTED" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="595" as="sourcePoint"/><mxPoint x="255" y="595" as="targetPoint"/></mxGeometry></mxCell>
+
+        <mxCell id="note-approve" value="approve →" style="text;html=1;fontStyle=1;fontSize=10;fillColor=#f0f0f0;strokeColor=#999;rounded=1;" vertex="1" parent="1"><mxGeometry x="510" y="635" width="130" height="20" as="geometry" /></mxCell>
+        <mxCell id="s6" value="GET /approvals/pending" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#d97706;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="665" as="sourcePoint"/><mxPoint x="165" y="665" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s7" value="POST /approvals/:id/approve" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#d97706;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="695" as="sourcePoint"/><mxPoint x="165" y="695" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s8" value="4-eyes check + UPDATE APPROVED + audit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="720" as="sourcePoint"/><mxPoint x="255" y="720" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s9" value="execute_sql() — TLS — transaction wrap" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="750" as="sourcePoint"/><mxPoint x="435" y="750" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s10" value="{rows_affected}" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="435" y="775" as="sourcePoint"/><mxPoint x="165" y="775" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s11" value="UPDATE EXECUTED + audit EXECUTED" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7c3aed;fontSize=9;endArrow=open;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="800" as="sourcePoint"/><mxPoint x="255" y="800" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="s12" value="200 {status: EXECUTED, rows_affected}" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#d97706;fontSize=9;endArrow=open;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="165" y="825" as="sourcePoint"/><mxPoint x="345" y="825" as="targetPoint"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="env-sizing" name="⑤ DEV / UAT / PROD Environments">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="title" value="SECS — Deployment Environments (DEV / UAT / PROD)" style="text;html=1;fontStyle=1;fontSize=16;align=center;" vertex="1" parent="1"><mxGeometry x="227" y="20" width="1200" height="30" as="geometry" /></mxCell>
+
+        <!-- DEV -->
+        <mxCell id="dev" value="DEV — Developer local + CI/CD" style="swimlane;startSize=40;fillColor=#f0fdf4;strokeColor=#15803d;fontStyle=1;fontSize=13;fontColor=#15803d;rounded=1;" vertex="1" parent="1"><mxGeometry x="40" y="70" width="480" height="460" as="geometry" /></mxCell>
+        <mxCell id="d-fe" value="&lt;b&gt;Frontend&lt;/b&gt; (Dev Server)&#xa;0.1 vCPU / 128MB  :5173" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;" vertex="1" parent="dev"><mxGeometry x="30" y="70" width="190" height="60" as="geometry" /></mxCell>
+        <mxCell id="d-be" value="&lt;b&gt;Backend&lt;/b&gt; (cargo run)&#xa;0.5 vCPU / 512MB  :3000" style="rounded=1;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;" vertex="1" parent="dev"><mxGeometry x="260" y="70" width="190" height="60" as="geometry" /></mxCell>
+        <mxCell id="d-pg" value="&lt;b&gt;PostgreSQL&lt;/b&gt; (Docker)&#xa;0.5 vCPU / 512MB  10GB" style="shape=mxgraph.flowchart.database;fillColor=#bbf7d0;strokeColor=#15803d;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="dev"><mxGeometry x="30" y="175" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="d-kc" value="&lt;b&gt;Keycloak&lt;/b&gt; (Docker local)&#xa;0.5 vCPU / 512MB" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="dev"><mxGeometry x="260" y="175" width="190" height="60" as="geometry" /></mxCell>
+        <mxCell id="d-dbs" value="&lt;b&gt;Target DBs&lt;/b&gt; — Local Docker containers&#xa;MySQL :3306  MongoDB :27017  PG :5433&#xa;DISABLE_TARGET_DB_TLS=true" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;" vertex="1" parent="dev"><mxGeometry x="30" y="310" width="420" height="70" as="geometry" /></mxCell>
+        <mxCell id="d-tot" value="~1.5 vCPU | ~1.7 GB RAM | 10 GB" style="text;html=1;fontSize=10;fontStyle=3;fillColor=#dcfce7;strokeColor=#15803d;rounded=1;" vertex="1" parent="dev"><mxGeometry x="30" y="395" width="420" height="25" as="geometry" /></mxCell>
+
+        <!-- UAT -->
+        <mxCell id="uat" value="UAT — Nghiệm thu, regression test" style="swimlane;startSize=40;fillColor=#fefce8;strokeColor=#ca8a04;fontStyle=1;fontSize=13;fontColor=#ca8a04;rounded=1;" vertex="1" parent="1"><mxGeometry x="560" y="70" width="480" height="460" as="geometry" /></mxCell>
+        <mxCell id="u-fe" value="&lt;b&gt;Frontend&lt;/b&gt; (Nginx)&#xa;0.5 vCPU / 256MB  :443" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="uat"><mxGeometry x="30" y="70" width="190" height="60" as="geometry" /></mxCell>
+        <mxCell id="u-be" value="&lt;b&gt;Backend&lt;/b&gt;&#xa;1 vCPU / 1GB  :3000" style="rounded=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="uat"><mxGeometry x="260" y="70" width="190" height="60" as="geometry" /></mxCell>
+        <mxCell id="u-pg" value="&lt;b&gt;PostgreSQL&lt;/b&gt; (Standalone)&#xa;2 vCPU / 2GB  50GB SSD" style="shape=mxgraph.flowchart.database;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;whiteSpace=wrap;html=1;" vertex="1" parent="uat"><mxGeometry x="30" y="175" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="u-kc" value="&lt;b&gt;Keycloak Shared&lt;/b&gt;&#xa;Org UAT Realm&#xa;Existing — không thay đổi" style="rounded=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" vertex="1" parent="uat"><mxGeometry x="260" y="175" width="190" height="70" as="geometry" /></mxCell>
+        <mxCell id="u-dbs" value="&lt;b&gt;Target DBs&lt;/b&gt; — Anonymized subset từ PROD&#xa;Oracle UAT  |  PG UAT  |  MySQL UAT  |  MongoDB UAT&#xa;TLS: bắt buộc" style="rounded=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;" vertex="1" parent="uat"><mxGeometry x="30" y="310" width="420" height="70" as="geometry" /></mxCell>
+        <mxCell id="u-tot" value="~3.5 vCPU | ~3.3 GB RAM | 50 GB" style="text;html=1;fontSize=10;fontStyle=3;fillColor=#fefce8;strokeColor=#ca8a04;rounded=1;" vertex="1" parent="uat"><mxGeometry x="30" y="395" width="420" height="25" as="geometry" /></mxCell>
+
+        <!-- PROD -->
+        <mxCell id="prod" value="PROD — Vận hành (~100 users, ~200 req/ngày)" style="swimlane;startSize=40;fillColor=#fef2f2;strokeColor=#dc2626;fontStyle=1;fontSize=13;fontColor=#dc2626;rounded=1;" vertex="1" parent="1"><mxGeometry x="1080" y="70" width="540" height="460" as="geometry" /></mxCell>
+        <mxCell id="p-lb" value="&lt;b&gt;Load Balancer&lt;/b&gt; (Shared org)" style="rounded=1;fillColor=#f1f5f9;strokeColor=#64748b;fontSize=11;" vertex="1" parent="prod"><mxGeometry x="170" y="55" width="200" height="40" as="geometry" /></mxCell>
+        <mxCell id="p-fe1" value="&lt;b&gt;Frontend&lt;/b&gt; Inst.1&#xa;0.5v / 256MB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;" vertex="1" parent="prod"><mxGeometry x="30" y="130" width="180" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-fe2" value="&lt;b&gt;Frontend&lt;/b&gt; Inst.2&#xa;0.5v / 256MB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;" vertex="1" parent="prod"><mxGeometry x="330" y="130" width="180" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-be1" value="&lt;b&gt;Backend&lt;/b&gt; Inst.1&#xa;2 vCPU / 2GB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;" vertex="1" parent="prod"><mxGeometry x="30" y="215" width="180" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-be2" value="&lt;b&gt;Backend&lt;/b&gt; Inst.2&#xa;2 vCPU / 2GB" style="rounded=1;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;" vertex="1" parent="prod"><mxGeometry x="330" y="215" width="180" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-pg1" value="&lt;b&gt;PostgreSQL Primary&lt;/b&gt;&#xa;4 vCPU / 8GB / 500GB" style="shape=mxgraph.flowchart.database;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;whiteSpace=wrap;html=1;" vertex="1" parent="prod"><mxGeometry x="30" y="300" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="p-pg2" value="&lt;b&gt;PostgreSQL Standby&lt;/b&gt;&#xa;4 vCPU / 8GB / 500GB" style="shape=mxgraph.flowchart.database;fillColor=#fecaca;strokeColor=#dc2626;fontSize=10;whiteSpace=wrap;html=1;" vertex="1" parent="prod"><mxGeometry x="330" y="300" width="180" height="90" as="geometry" /></mxCell>
+        <mxCell id="p-repl" value="Streaming Replication" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;fontSize=9;dashed=1;" edge="1" parent="prod" source="p-pg1" target="p-pg2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p-tot" value="~9 vCPU | ~18 GB RAM | 500 GB — 2x HA" style="text;html=1;fontSize=10;fontStyle=3;fillColor=#fef2f2;strokeColor=#dc2626;rounded=1;" vertex="1" parent="prod"><mxGeometry x="30" y="420" width="490" height="25" as="geometry" /></mxCell>
+
+        <!-- Comparison table -->
+        <mxCell id="cmp-t" value="So sánh cấu hình 3 môi trường" style="text;html=1;fontStyle=1;fontSize=14;align=center;" vertex="1" parent="1"><mxGeometry x="40" y="560" width="1580" height="25" as="geometry" /></mxCell>
+        <mxCell id="th0" value="Tiêu chí" style="rounded=0;fillColor=#1e293b;fontColor=#fff;fontStyle=1;fontSize=11;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="40" y="593" width="210" height="30" as="geometry" /></mxCell>
+        <mxCell id="th1" value="DEV" style="rounded=0;fillColor=#15803d;fontColor=#fff;fontStyle=1;fontSize=12;strokeColor=#166534;" vertex="1" parent="1"><mxGeometry x="250" y="593" width="440" height="30" as="geometry" /></mxCell>
+        <mxCell id="th2" value="UAT" style="rounded=0;fillColor=#ca8a04;fontColor=#fff;fontStyle=1;fontSize=12;strokeColor=#92400e;" vertex="1" parent="1"><mxGeometry x="690" y="593" width="440" height="30" as="geometry" /></mxCell>
+        <mxCell id="th3" value="PROD" style="rounded=0;fillColor=#dc2626;fontColor=#fff;fontStyle=1;fontSize=12;strokeColor=#b91c1c;" vertex="1" parent="1"><mxGeometry x="1130" y="593" width="490" height="30" as="geometry" /></mxCell>
+        <mxCell id="r1-0" value="DB đích" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="623" width="210" height="28" as="geometry" /></mxCell>
+        <mxCell id="r1-1" value="Local Docker containers" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="250" y="623" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r1-2" value="Anonymized subset từ PROD" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="623" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r1-3" value="Production databases thực tế" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1130" y="623" width="490" height="28" as="geometry" /></mxCell>
+        <mxCell id="r2-0" value="TLS (target DBs)" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="651" width="210" height="28" as="geometry" /></mxCell>
+        <mxCell id="r2-1" value="Tắt (DISABLE_TARGET_DB_TLS=true)" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="250" y="651" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r2-2" value="Bắt buộc" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="651" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r2-3" value="Bắt buộc" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1130" y="651" width="490" height="28" as="geometry" /></mxCell>
+        <mxCell id="r3-0" value="High Availability" style="rounded=0;fillColor=#f1f5f9;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="679" width="210" height="28" as="geometry" /></mxCell>
+        <mxCell id="r3-1" value="Không (single instance)" style="rounded=0;fillColor=#f0fdf4;fontSize=10;" vertex="1" parent="1"><mxGeometry x="250" y="679" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r3-2" value="Không (single instance)" style="rounded=0;fillColor=#fefce8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="679" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r3-3" value="Có (2x BE + 2x FE + PG Primary/Standby)" style="rounded=0;fillColor=#fef2f2;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1130" y="679" width="490" height="28" as="geometry" /></mxCell>
+        <mxCell id="r4-0" value="Sizing tổng cộng" style="rounded=0;fillColor=#f1f5f9;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="707" width="210" height="28" as="geometry" /></mxCell>
+        <mxCell id="r4-1" value="~1.5 vCPU | ~1.7 GB | 10 GB" style="rounded=0;fillColor=#bbf7d0;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="250" y="707" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r4-2" value="~3.5 vCPU | ~3.3 GB | 50 GB" style="rounded=0;fillColor=#fef9c3;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="690" y="707" width="440" height="28" as="geometry" /></mxCell>
+        <mxCell id="r4-3" value="~9 vCPU | ~18 GB | 500 GB (HA)" style="rounded=0;fillColor=#fecaca;fontStyle=1;fontSize=10;" vertex="1" parent="1"><mxGeometry x="1130" y="707" width="490" height="28" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+</mxfile>
