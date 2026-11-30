@@ -1,10 +1,11 @@
 # DAB - SQL Execution Control System (SECS)
 
 > **Document Type**: Design Architecture Blueprint  
-> **Version**: 1.0  
+> **Version**: 1.1  
 > **Status**: Draft  
 > **System**: SQL Execution Control System (SECS)  
-> **Stack**: Rust/Axum · Svelte · PostgreSQL · Keycloak (OIDC)
+> **Stack**: Rust/Axum · Svelte · PostgreSQL · Keycloak (OIDC)  
+> **Last Updated**: Bổ sung Network Zones, C4 Architecture, SSO Integration, DB Impact, DEV/UAT/PROD sizing theo yêu cầu team SnQ
 
 ---
 
@@ -19,6 +20,14 @@
    - 2.1 [Key Design Principles](#21-key-design-principles)
    - 2.2 [Current State Architecture](#22-current-state-architecture)
    - 2.3 [High-level Architecture](#23-high-level-architecture)
+   - 2.4 [Network Zones, Component Classification & Deployment Detail](#24-network-zones-component-classification--deployment-detail)
+     - 2.4.1 [Network Zone Model](#241-network-zone-model-tổ-chức-tài-chính-nội-bộ)
+     - 2.4.2 [Component Classification: Mới / Cũ / Tác động](#242-component-classification-mới--cũ--tác-động)
+     - 2.4.3 [C4 Level 1: System Context](#243-c4-architecture--level-1-system-context)
+     - 2.4.4 [C4 Level 2: Container Diagram](#244-c4-architecture--level-2-container-diagram)
+     - 2.4.5 [SSO (Keycloak) Integration](#245-sso-keycloak-integration--deployment-detail)
+     - 2.4.6 [Database Clusters Bị Tác Động](#246-database-clusters-bị-tác-động)
+     - 2.4.7 [Môi trường DEV / UAT / PROD](#247-môi-trường-triển-khai-dev--uat--prod)
 3. [Data Flow Diagram](#3-data-flow-diagram)
    - 3.1 [Detailed Design](#31-detailed-design)
 4. [Infrastructure Design and Operation](#4-infrastructure-design-and-operation)
@@ -323,6 +332,443 @@ Vấn đề:
 │  └── notifications.js (WS) └── endpoints.js               │
 └───────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 2.4 Network Zones, Component Classification & Deployment Detail
+
+### 2.4.1 Network Zone Model (Tổ chức tài chính nội bộ)
+
+Hạ tầng tổ chức tài chính phân chia thành 4 zone tường lửa theo nguyên tắc defense-in-depth. SECS nằm hoàn toàn trong vùng **Internal** và **Production**, không có thành phần nào expose ra Internet.
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  INTERNET ZONE                                                               ║
+║  (Không có thành phần SECS tại đây)                                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+                                    │ (blocked)
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  DMZ (Demilitarized Zone)                                                    ║
+║  ┌──────────────────────────────────────────────────────────────────────┐   ║
+║  │  Reverse Proxy / WAF (Nginx + ModSecurity)                           │   ║
+║  │  - TLS termination                                                   │   ║
+║  │  - Request filtering, rate limiting tại tầng network                 │   ║
+║  │  - Chỉ forward traffic đến Internal Zone qua port 443                │   ║
+║  └──────────────────────────────────────────────────────────────────────┘   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+                                    │ HTTPS (internal)
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  INTERNAL ZONE — Application Tier  [🆕 SECS mới triển khai tại đây]         ║
+║                                                                              ║
+║  ┌─────────────────────────┐    ┌─────────────────────────┐                 ║
+║  │  SECS Frontend          │    │  SECS Backend           │                 ║
+║  │  Svelte + Nginx  🆕     │    │  Rust / Axum      🆕    │                 ║
+║  │  Port: 80/443           │    │  Port: 3000             │                 ║
+║  └─────────────────────────┘    └────────────┬────────────┘                 ║
+║                                              │                              ║
+║  ┌─────────────────────────┐                 │                              ║
+║  │  Keycloak (SSO)         │◄────────────────┘ OIDC token exchange          ║
+║  │  Existing / Shared  🔄  │   (HTTPS :8080)                               ║
+║  │  Port: 8080             │                                                ║
+║  └─────────────────────────┘                                                ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+                                    │ SQL over TLS (mTLS recommended)
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  PRODUCTION DATA ZONE — Database Tier  [⚠️ Existing — SECS kết nối vào]     ║
+║                                                                              ║
+║  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    ║
+║  │  PostgreSQL  │  │    MySQL     │  │    Oracle    │  │   MongoDB    │    ║
+║  │  Cluster     │  │   Cluster    │  │     RAC      │  │  ReplicaSet  │    ║
+║  │  (target) 🔗 │  │  (target) 🔗 │  │  (target) 🔗 │  │  (target) 🔗 │    ║
+║  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘    ║
+║                                                                              ║
+║  ┌──────────────────────────────────────────────────────────────────────┐   ║
+║  │  SECS PostgreSQL (nội bộ)  🆕                                        │   ║
+║  │  secs_db — lưu trạng thái ứng dụng, audit log, config                │   ║
+║  │  Port: 5432  (chỉ accessible từ SECS Backend, không expose ra ngoài) │   ║
+║  └──────────────────────────────────────────────────────────────────────┘   ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+                                    │
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  MANAGEMENT ZONE                                                             ║
+║  ┌──────────────────────────┐  ┌──────────────────────────┐                 ║
+║  │  ManageEngine            │  │  Monitoring              │                 ║
+║  │  ServiceDesk Plus   🔗   │  │  Prometheus + Grafana 🔗 │                 ║
+║  │  (ITSM — existing)       │  │  (existing)              │                 ║
+║  └──────────────────────────┘  └──────────────────────────┘                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Legend:
+  🆕 = Thành phần MỚI — triển khai cùng SECS
+  🔄 = Thành phần CŨ — tái sử dụng, không thay đổi
+  🔗 = Thành phần CŨ — bị tác động (SECS kết nối đến, không sửa đổi)
+```
+
+---
+
+### 2.4.2 Component Classification: Mới / Cũ / Tác động
+
+| Component | Zone | Phân loại | Thay đổi | Ghi chú |
+|-----------|------|-----------|---------|---------|
+| **SECS Frontend** (Svelte + Nginx) | Internal | 🆕 **MỚI** | — | Triển khai mới hoàn toàn |
+| **SECS Backend** (Rust/Axum) | Internal | 🆕 **MỚI** | — | Triển khai mới hoàn toàn |
+| **SECS PostgreSQL** (secs_db) | Production Data | 🆕 **MỚI** | — | Instance PostgreSQL riêng cho SECS, không dùng chung với DB đích |
+| **Keycloak (SSO)** | Internal | 🔄 **CŨ — Giữ nguyên** | Thêm SECS client | Chỉ cần tạo thêm 1 OIDC client `secs-backend` trong realm hiện có |
+| **Reverse Proxy / WAF** | DMZ | 🔄 **CŨ — Cập nhật nhẹ** | Thêm virtual host/upstream | Thêm routing rule cho SECS domain, không thay đổi cấu hình hiện tại |
+| **Oracle RAC** (target) | Production Data | 🔗 **CŨ — Bị tác động** | Thêm service account | Tạo thêm 1 service account cho SECS với quyền tối thiểu (DML only) |
+| **PostgreSQL Cluster** (target) | Production Data | 🔗 **CŨ — Bị tác động** | Thêm service account | Tạo thêm 1 service account với quyền tối thiểu |
+| **MySQL Cluster** (target) | Production Data | 🔗 **CŨ — Bị tác động** | Thêm service account | Tạo thêm 1 service account với quyền tối thiểu |
+| **MongoDB ReplicaSet** (target) | Production Data | 🔗 **CŨ — Bị tác động** | Thêm service account | Tạo thêm 1 database user với quyền readWrite |
+| **ManageEngine ServiceDesk Plus** | Management | 🔗 **CŨ — Bị tác động** | Generate API token | SECS gọi API read-only để lấy CR info, không sửa dữ liệu |
+| **Monitoring (Prometheus/Grafana)** | Management | 🔗 **CŨ — Bị tác động** | Thêm scrape target | Thêm SECS backend vào danh sách scrape |
+
+**Tóm tắt tác động:**
+- **Hệ thống mới hoàn toàn**: Frontend, Backend, SECS PostgreSQL — không tác động hệ thống hiện tại
+- **Hệ thống cũ cần thay đổi nhỏ**: Keycloak (thêm client), Reverse Proxy (thêm routing), các DB đích (thêm service account)
+- **Không có hệ thống cũ nào bị sửa đổi logic hoặc schema**
+
+---
+
+### 2.4.3 C4 Architecture — Level 1: System Context
+
+Level 1 mô tả SECS trong bối cảnh toàn tổ chức — ai dùng hệ thống, hệ thống nào bên ngoài được tích hợp.
+
+```
+                    ┌─────────────────────────────────────────────────────────┐
+                    │                   TỔ CHỨC TÀI CHÍNH                    │
+                    └─────────────────────────────────────────────────────────┘
+
+  ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
+  │   Maker      │      │   Checker    │      │    Admin     │
+  │ (Nhân viên   │      │ (Trưởng nhóm │      │ (Quản trị    │
+  │  vận hành)   │      │  / Quản lý)  │      │  hệ thống)   │
+  └──────┬───────┘      └──────┬───────┘      └──────┬───────┘
+         │                     │                     │
+         │  HTTPS (Browser)    │  HTTPS (Browser)    │  HTTPS (Browser)
+         └─────────────────────┼─────────────────────┘
+                               │
+                    ┌──────────▼──────────┐
+                    │                     │
+                    │       S E C S       │
+                    │                     │
+                    │  SQL Execution      │
+                    │  Control System     │
+                    │                     │
+                    │  [Web Application]  │
+                    │                     │
+                    └──────────┬──────────┘
+                               │
+         ┌─────────────────────┼──────────────────────────┐
+         │                     │                          │
+         │                     │                          │
+  ┌──────▼───────┐   ┌─────────▼──────────┐   ┌──────────▼─────────┐
+  │  Keycloak    │   │  Production         │   │  ManageEngine      │
+  │  (SSO)       │   │  Databases          │   │  ServiceDesk Plus  │
+  │              │   │                     │   │  (ITSM)            │
+  │  Xác thực    │   │  Oracle / PostgreSQL │   │                    │
+  │  người dùng  │   │  MySQL / MongoDB    │   │  Lấy thông tin     │
+  │  qua OIDC    │   │                     │   │  Change Request    │
+  │              │   │  Thực thi SQL       │   │  (read-only)       │
+  │  [Existing]  │   │  có kiểm soát       │   │  [Existing]        │
+  └──────────────┘   │  [Existing DBs]     │   └────────────────────┘
+                     └─────────────────────┘
+```
+
+**Mô tả quan hệ:**
+
+| Từ | Đến | Giao thức | Mô tả |
+|----|-----|-----------|-------|
+| Maker / Checker / Admin | SECS | HTTPS (browser) | Truy cập qua Web UI |
+| SECS | Keycloak | HTTPS / OIDC | Authentication — redirect đăng nhập, exchange token |
+| SECS | Production Databases | TCP/TLS (SQL) | Thực thi SQL sau khi được approve |
+| SECS | ManageEngine | HTTPS / REST API | Lấy thông tin Change Request (read-only) |
+
+---
+
+### 2.4.4 C4 Architecture — Level 2: Container Diagram
+
+Level 2 mô tả các container (process/service) bên trong hệ thống SECS và cách chúng giao tiếp với nhau.
+
+```
+╔══════════════════════════════════════════════════════════════════════════╗
+║                          S E C S  SYSTEM                                 ║
+║                                                                          ║
+║  ┌────────────────────┐         ┌────────────────────────────────────┐  ║
+║  │                    │  HTTPS  │                                    │  ║
+║  │   SECS Frontend    ├────────►│         SECS Backend               │  ║
+║  │                    │  REST   │                                    │  ║
+║  │   Svelte 4 + Vite  │  /api/  │   Rust / Axum                     │  ║
+║  │   Served by Nginx  │  v1/    │   Port: 3000                       │  ║
+║  │   Port: 80/443     │         │                                    │  ║
+║  │                    │         │   - API handlers (api/)            │  ║
+║  │   - Single Page    │         │   - Auth (JWT + OIDC)              │  ║
+║  │     Application    │         │   - Business rules (db/)           │  ║
+║  │   - Role-based UI  │         │   - SQL executor (executor/)       │  ║
+║  │   - CodeMirror SQL │         │   - Rate limiting                  │  ║
+║  │     editor         │         │   - Security headers               │  ║
+║  │                    │         │                                    │  ║
+║  └────────────────────┘         └──────────────┬─────────────────── ┘  ║
+║                                                │                        ║
+║                          ┌─────────────────────┤                        ║
+║                          │                     │                        ║
+║                ┌─────────▼──────────┐          │ SQL over TLS           ║
+║                │                    │          │ (executor/)            ║
+║                │  SECS PostgreSQL   │          │                        ║
+║                │  (secs_db)   🆕    │          │                        ║
+║                │                    │          │                        ║
+║                │  - users           │          │                        ║
+║                │  - sql_requests    │          │                        ║
+║                │  - audit_log       │          │                        ║
+║                │  - database_conn.  │          │                        ║
+║                │  - permissions     │          │                        ║
+║                │  Port: 5432        │          │                        ║
+║                └────────────────────┘          │                        ║
+║                                                │                        ║
+╚════════════════════════════════════════════════╪═══════════════════════╝
+                                                 │
+         ┌───────────────────────────────────────┼───────────────────────┐
+         │                                       │                       │
+  ┌──────▼───────┐                    ┌──────────▼─────────────────────────┐
+  │  Keycloak    │◄───OIDC callback───│                                    │
+  │  (SSO)  🔄   │                   │     Production Databases  🔗        │
+  │              │────token resp.────►│                                    │
+  │  - Realm:    │                   │  ┌───────────┐  ┌───────────────┐  │
+  │    secs      │                   │  │ Oracle RAC│  │  PostgreSQL   │  │
+  │  - Client:   │                   │  │  Cluster  │  │  Cluster      │  │
+  │    secs-     │                   │  └───────────┘  └───────────────┘  │
+  │    backend   │                   │  ┌───────────┐  ┌───────────────┐  │
+  │              │                   │  │   MySQL   │  │   MongoDB     │  │
+  │  Port: 8080  │                   │  │  Cluster  │  │  ReplicaSet   │  │
+  └──────────────┘                   │  └───────────┘  └───────────────┘  │
+                                     └────────────────────────────────────┘
+```
+
+**Luồng giao tiếp giữa các container:**
+
+| Từ | Đến | Giao thức | Mô tả |
+|----|-----|-----------|-------|
+| Browser | SECS Frontend | HTTPS :443 | User truy cập Web UI |
+| SECS Frontend | SECS Backend | HTTPS :3000 (`/api/v1/`) | API calls (REST/JSON) |
+| SECS Backend | SECS PostgreSQL | TCP :5432 (sqlx pool) | Đọc/ghi state ứng dụng, audit |
+| SECS Backend | Keycloak | HTTPS :8080 (OIDC) | Token exchange, JWKS fetch |
+| Browser | Keycloak | HTTPS :8080 | Redirect login, PKCE flow |
+| SECS Backend | Oracle RAC | TCP/TCPS :1521 | Thực thi SQL (executor/) |
+| SECS Backend | PostgreSQL Cluster | TCP/TLS :5432 | Thực thi SQL (executor/) |
+| SECS Backend | MySQL Cluster | TCP/TLS :3306 | Thực thi SQL (executor/) |
+| SECS Backend | MongoDB ReplicaSet | TCP/TLS :27017 | Thực thi JSON command (executor/) |
+| SECS Backend | ManageEngine | HTTPS :443 | Lấy CR info (REST API) |
+
+---
+
+### 2.4.5 SSO (Keycloak) Integration — Deployment Detail
+
+Keycloak là hệ thống **hiện có** của tổ chức. SECS không triển khai Keycloak mới — chỉ tạo thêm một OIDC client trong realm hiện tại.
+
+```
+┌───────────────────────────────────────────────────────────────────┐
+│                    KEYCLOAK (Existing)                             │
+│                                                                    │
+│  Realm: <org-realm>  (realm của tổ chức)                          │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │  Existing clients:                                           │  │
+│  │  - client-A (ứng dụng khác của tổ chức)                     │  │
+│  │  - client-B (ứng dụng khác của tổ chức)                     │  │
+│  │                                                              │  │
+│  │  🆕 NEW CLIENT: secs-backend                                 │  │
+│  │     - Client Protocol: openid-connect                        │  │
+│  │     - Access Type: confidential                              │  │
+│  │     - Valid Redirect URIs: https://secs.internal/auth/callback│  │
+│  │     - PKCE: S256                                             │  │
+│  │     - Standard Flow: enabled                                 │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+**OIDC PKCE Flow chi tiết:**
+
+```
+  User (Browser)         SECS Frontend      SECS Backend        Keycloak
+       │                      │                   │                  │
+       │── truy cập SECS ────►│                   │                  │
+       │                      │── GET /auth/login►│                  │
+       │                      │                   │ generate:        │
+       │                      │                   │ - code_verifier  │
+       │                      │                   │ - code_challenge  │
+       │                      │                   │ - state (CSRF)   │
+       │◄─── redirect ─────────────────────────────────────────────► │
+       │   (Keycloak login page)                                      │
+       │                                                              │
+       │── nhập username/password ───────────────────────────────────►│
+       │                                                              │
+       │◄── redirect với ?code=... ─────────────────────────────────  │
+       │   (về https://secs.internal/auth/callback)                   │
+       │                                                              │
+       │── GET /auth/callback?code=... ──────────►│                  │
+       │                      │                   │── POST /token ──►│
+       │                      │                   │   {code,         │
+       │                      │                   │    code_verifier,│
+       │                      │                   │    client_secret}│
+       │                      │                   │◄── {access_token,│
+       │                      │                   │     id_token,    │
+       │                      │                   │     refresh_tok} │
+       │                      │                   │                  │
+       │                      │                   │ verify at_hash   │
+       │                      │                   │ upsert user      │
+       │                      │                   │ issue JWT (8h)   │
+       │◄── Set-Cookie: secs_session ─────────────│                  │
+       │◄── redirect /dashboard ─────────────────-│                  │
+```
+
+**Cấu hình môi trường cần thiết cho Keycloak:**
+
+| Biến môi trường | Giá trị ví dụ | Mô tả |
+|----------------|--------------|-------|
+| `OIDC_ISSUER_URL` | `https://sso.company.com/realms/secs` | Issuer URL của realm |
+| `OIDC_CLIENT_ID` | `secs-backend` | Client ID trong Keycloak |
+| `OIDC_CLIENT_SECRET` | `<secret từ Keycloak>` | Client secret (confidential) |
+| `OIDC_REDIRECT_URI` | `https://secs.internal/auth/callback` | Phải match Valid Redirect URIs |
+
+---
+
+### 2.4.6 Database Clusters Bị Tác Động
+
+SECS **không thay đổi schema hay cấu hình** của các database đích. Tác động duy nhất là tạo thêm service account cho SECS.
+
+```
+╔══════════════════════════════════════════════════════════════════╗
+║           PRODUCTION DATA ZONE — Database Impact Summary         ║
+╠══════════════════════════════════════════════════════════════════╣
+║                                                                  ║
+║  ┌────────────────────────────────────────────────────────────┐  ║
+║  │  Oracle RAC  (Existing — Bị tác động)                     │  ║
+║  │                                                            │  ║
+║  │  Thay đổi cần thiết:                                       │  ║
+║  │  CREATE USER secs_oracle_svc IDENTIFIED BY '<password>';   │  ║
+║  │  GRANT CREATE SESSION TO secs_oracle_svc;                  │  ║
+║  │  GRANT SELECT, INSERT, UPDATE, DELETE ON <schema>.* TO ... │  ║
+║  │  (Không GRANT DDL, không GRANT DBA)                        │  ║
+║  │                                                            │  ║
+║  │  Kết nối: TCPS (Oracle TLS) — port 1521                   │  ║
+║  └────────────────────────────────────────────────────────────┘  ║
+║                                                                  ║
+║  ┌────────────────────────────────────────────────────────────┐  ║
+║  │  PostgreSQL Cluster  (Existing — Bị tác động)             │  ║
+║  │                                                            │  ║
+║  │  Thay đổi cần thiết:                                       │  ║
+║  │  CREATE USER secs_pg_svc WITH PASSWORD '<password>';       │  ║
+║  │  GRANT CONNECT ON DATABASE <db> TO secs_pg_svc;           │  ║
+║  │  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES       │  ║
+║  │    IN SCHEMA <schema> TO secs_pg_svc;                      │  ║
+║  │  (Không GRANT CREATE, DROP, TRUNCATE)                      │  ║
+║  │                                                            │  ║
+║  │  Kết nối: sslmode=require — port 5432                      │  ║
+║  └────────────────────────────────────────────────────────────┘  ║
+║                                                                  ║
+║  ┌────────────────────────────────────────────────────────────┐  ║
+║  │  MySQL Cluster  (Existing — Bị tác động)                  │  ║
+║  │                                                            │  ║
+║  │  Thay đổi cần thiết:                                       │  ║
+║  │  CREATE USER 'secs_mysql_svc'@'<secs-backend-ip>'         │  ║
+║  │    IDENTIFIED BY '<password>';                             │  ║
+║  │  GRANT SELECT, INSERT, UPDATE, DELETE ON <db>.* TO ...    │  ║
+║  │  (Không GRANT CREATE, DROP, ALTER)                         │  ║
+║  │                                                            │  ║
+║  │  Kết nối: ssl-mode=REQUIRED — port 3306                    │  ║
+║  └────────────────────────────────────────────────────────────┘  ║
+║                                                                  ║
+║  ┌────────────────────────────────────────────────────────────┐  ║
+║  │  MongoDB ReplicaSet  (Existing — Bị tác động)             │  ║
+║  │                                                            │  ║
+║  │  Thay đổi cần thiết:                                       │  ║
+║  │  db.createUser({                                           │  ║
+║  │    user: "secs_mongo_svc",                                 │  ║
+║  │    pwd: "<password>",                                      │  ║
+║  │    roles: [{ role: "readWrite", db: "<database>" }]        │  ║
+║  │  })                                                        │  ║
+║  │  (Không role dbAdmin, không role clusterAdmin)             │  ║
+║  │                                                            │  ║
+║  │  Kết nối: TLS required — port 27017                        │  ║
+║  │  Transaction support: ReplicaSet bắt buộc (đã có)         │  ║
+║  └────────────────────────────────────────────────────────────┘  ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+### 2.4.7 Môi trường Triển khai: DEV / UAT / PROD
+
+#### Phân biệt môi trường
+
+| Tiêu chí | DEV | UAT | PROD |
+|---------|-----|-----|------|
+| **Mục đích** | Phát triển, debug | Kiểm thử nghiệm thu | Vận hành thực tế |
+| **Database đích** | Local containers (MySQL, MongoDB, PG test) | Clone/subset từ PROD | Production databases thực |
+| **Keycloak** | Local Keycloak container | Keycloak UAT realm | Keycloak PROD realm |
+| **TLS** | Có thể tắt (`DISABLE_TARGET_DB_TLS=true`) | Bắt buộc | Bắt buộc |
+| **AI Analysis** | Có thể bật (`AI_ENABLED=true`) | Tùy cấu hình | Tùy cấu hình |
+| **ManageEngine** | Tắt (`MANAGEENGINE_ENABLED=false`) | Test server | PROD server |
+| **Log level** | `debug` | `info` | `info` |
+| **Approval levels** | 1 (đơn giản hóa test) | 1–2 | Theo cấu hình thực tế |
+| **Data** | Synthetic / mock | Anonymized subset | Real production data |
+
+#### Infrastructure Sizing theo môi trường
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  DEV Environment                                                         │
+│  Mục đích: Developer local + CI/CD pipeline                             │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Component          │ CPU      │ RAM      │ Storage   │ Instances       │
+│  SECS Backend       │ 0.5 vCPU │ 512 MB   │ —         │ 1               │
+│  SECS Frontend      │ 0.1 vCPU │ 128 MB   │ —         │ 1               │
+│  SECS PostgreSQL    │ 0.5 vCPU │ 512 MB   │ 10 GB SSD │ 1 (standalone)  │
+│  Keycloak           │ 0.5 vCPU │ 512 MB   │ —         │ 1 (local)       │
+│  Tổng               │ ~1.5 vCPU│ ~1.7 GB  │ 10 GB     │                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  UAT Environment                                                         │
+│  Mục đích: Nghiệm thu, demo stakeholder, regression test                │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Component          │ CPU      │ RAM      │ Storage   │ Instances       │
+│  SECS Backend       │ 1 vCPU   │ 1 GB     │ —         │ 1               │
+│  SECS Frontend      │ 0.5 vCPU │ 256 MB   │ —         │ 1               │
+│  SECS PostgreSQL    │ 2 vCPU   │ 2 GB     │ 50 GB SSD │ 1 (standalone)  │
+│  Keycloak           │ Shared với org UAT Keycloak                       │
+│  Tổng               │ ~3.5 vCPU│ ~3.3 GB  │ 50 GB     │                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  PROD Environment                                                        │
+│  Mục đích: Vận hành thực tế — ~100 users, ~200 request/ngày            │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Component          │ CPU      │ RAM      │ Storage   │ Instances       │
+│  SECS Backend       │ 2 vCPU   │ 2 GB     │ —         │ 2 (HA)         │
+│  SECS Frontend      │ 0.5 vCPU │ 256 MB   │ —         │ 2 (HA)         │
+│  SECS PostgreSQL    │ 4 vCPU   │ 8 GB     │ 500 GB SSD│ Primary+Standby│
+│  Keycloak           │ Shared với org PROD Keycloak                      │
+│  Load Balancer      │ Shared với org infrastructure                     │
+│  Tổng (SECS riêng)  │ ~9 vCPU  │ ~18 GB   │ 500 GB    │                 │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Firewall Rules cần mở theo môi trường
+
+| Source | Destination | Port | Protocol | Môi trường | Mô tả |
+|--------|------------|------|----------|-----------|-------|
+| User browsers | SECS Frontend | 443 | HTTPS | UAT, PROD | Truy cập Web UI |
+| SECS Frontend | SECS Backend | 3000 | HTTPS | All | API calls (qua reverse proxy) |
+| SECS Backend | SECS PostgreSQL | 5432 | TCP | All | App database |
+| SECS Backend | Keycloak | 8080/443 | HTTPS | All | OIDC |
+| SECS Backend | Oracle RAC | 1521 | TCPS | UAT, PROD | SQL execution |
+| SECS Backend | PostgreSQL target | 5432 | TLS | UAT, PROD | SQL execution |
+| SECS Backend | MySQL target | 3306 | TLS | UAT, PROD | SQL execution |
+| SECS Backend | MongoDB target | 27017 | TLS | UAT, PROD | SQL execution |
+| SECS Backend | ManageEngine | 443 | HTTPS | PROD | CR API |
+| Monitoring | SECS Backend | 3000 | HTTP | All | Prometheus scrape `/metrics` |
 
 ---
 
