@@ -1,11 +1,34 @@
 # DAB - SQL Execution Control System (SECS)
 
 > **Document Type**: Design Architecture Blueprint  
-> **Version**: 1.1  
+> **Version**: 1.2  
 > **Status**: Draft  
 > **System**: SQL Execution Control System (SECS)  
 > **Stack**: Rust/Axum · Svelte · PostgreSQL · Keycloak (OIDC)  
-> **Last Updated**: Bổ sung Network Zones, C4 Architecture, SSO Integration, DB Impact, DEV/UAT/PROD sizing theo yêu cầu team SnQ
+> **Last Updated**: Bổ sung Assumptions & Constraints, Glossary, Revision History, Reviewers/Approvers, Appendix
+
+---
+
+## Document Control
+
+### Revision History
+
+| Version | Ngày | Tác giả | Mô tả thay đổi |
+|---------|------|---------|----------------|
+| 1.0 | 2025-01-01 | Architecture Team | Khởi tạo tài liệu DAB — Business Context, Proposed Solution, Data Design, Infrastructure, Security |
+| 1.1 | 2025-01-01 | Architecture Team | Bổ sung Network Zones, C4 L1/L2, SSO Integration, DB Impact, DEV/UAT/PROD sizing theo yêu cầu team SnQ |
+| 1.2 | 2025-01-01 | Architecture Team | Bổ sung Assumptions & Constraints, Glossary, Revision History, Reviewers/Approvers, Appendix |
+
+### Reviewers & Approvers
+
+| Vai trò | Họ tên | Bộ phận | Trạng thái | Ngày |
+|---------|--------|---------|-----------|------|
+| Author | | Architecture Team | — | |
+| Technical Reviewer | | IT Architecture | ⬜ Pending | |
+| Security Reviewer (SnQ) | | IT Security | ⬜ Pending | |
+| Infrastructure Reviewer | | IT Operations | ⬜ Pending | |
+| Business Approver | | IT Management | ⬜ Pending | |
+| Final Sign-off | | CTO / IT Director | ⬜ Pending | |
 
 ---
 
@@ -16,6 +39,7 @@
    - 1.2 [Objectives & Goals](#12-objectives--goals)
    - 1.3 [Scopes](#13-scopes)
    - 1.4 [Requirements](#14-requirements)
+   - 1.5 [Assumptions & Constraints](#15-assumptions--constraints)
 2. [PROPOSED SOLUTION](#2-proposed-solution)
    - 2.1 [Key Design Principles](#21-key-design-principles)
    - 2.2 [Current State Architecture](#22-current-state-architecture)
@@ -32,6 +56,10 @@
    - 3.1 [Detailed Design](#31-detailed-design)
 4. [Infrastructure Design and Operation](#4-infrastructure-design-and-operation)
 5. [Security Design](#5-security-design)
+6. [Appendix](#6-appendix)
+   - 6.1 [Architecture Decision Records (ADR)](#61-architecture-decision-records)
+   - 6.2 [Glossary](#62-glossary)
+   - 6.3 [Reference Documents](#63-reference-documents)
 
 ---
 
@@ -212,6 +240,42 @@ Luồng Data Query:
 - **SQL content**: Lưu toàn bộ, không log ra console, không trả về trong list API (chỉ trong detail API khi có quyền)
 - **User data**: Sync từ OIDC claims (sub, email, display_name) — không lưu password
 - **Change Request data**: Cache metadata từ ManageEngine (không là system of record)
+
+---
+
+## 1.5 Assumptions & Constraints
+
+### Assumptions (Giả định)
+
+Tài liệu này được xây dựng dựa trên các giả định sau. Nếu bất kỳ giả định nào không còn đúng, phần thiết kế liên quan cần được review lại.
+
+| ID | Giả định | Phần bị ảnh hưởng nếu sai |
+|----|---------|--------------------------|
+| A-01 | Tổ chức đã có Keycloak đang vận hành. SECS chỉ cần tạo thêm một OIDC client mới trong realm hiện có, không triển khai Keycloak mới | 2.4.5 SSO Integration, Infrastructure Sizing |
+| A-02 | Các database đích (Oracle, PostgreSQL, MySQL, MongoDB) đã tồn tại và đang vận hành trong Production Data Zone. SECS chỉ tạo thêm service account với quyền tối thiểu, không thay đổi schema hay cấu hình hiện có | 2.4.6 DB Clusters bị tác động |
+| A-03 | Hạ tầng mạng nội bộ hỗ trợ kết nối TLS từ Internal Zone (nơi SECS Backend chạy) đến Production Data Zone (nơi các DB đích chạy) trên các port tương ứng (1521, 5432, 3306, 27017) | 4. Infrastructure, Firewall Rules |
+| A-04 | Volume ước tính: ~100 user nội bộ, ~200 SQL request/ngày. Sizing PROD được tính dựa trên con số này với biên dự phòng 3x | 4. Infrastructure Sizing |
+| A-05 | Reverse Proxy / WAF (Nginx + ModSecurity) đã có sẵn trong DMZ. SECS chỉ cần thêm virtual host và upstream routing rule | 4. Deployment Architecture |
+| A-06 | ManageEngine ServiceDesk Plus có API endpoint accessible từ Internal Zone. API token có thể được cấp cho SECS với quyền read-only trên Change Request | 2.4.5, Integration Detailed Design |
+| A-07 | Hệ thống chạy trên môi trường Linux (container hoặc VM). Không có yêu cầu chạy trên Windows Server | 4. Infrastructure |
+| A-08 | Tổ chức chấp nhận mô hình stateless JWT (TTL 8h) — không yêu cầu instant token revocation | ADR-002, Security Design |
+| A-09 | Single-instance deployment là đủ cho DEV và UAT. HA chỉ bắt buộc tại PROD | 2.4.7 DEV/UAT/PROD |
+| A-10 | Mã nguồn SECS được lưu trên Git repository nội bộ hoặc GitHub. CI/CD pipeline sẽ được thiết kế riêng sau giai đoạn này | Out of scope DAB này |
+
+### Constraints (Ràng buộc)
+
+| ID | Ràng buộc | Loại | Nguồn |
+|----|----------|------|-------|
+| C-01 | Mọi thực thi SQL trên database production **bắt buộc** phải qua quy trình Maker-Checker — không có ngoại lệ | Business | SOX compliance, nội quy tổ chức |
+| C-02 | Audit log phải được lưu giữ **tối thiểu 7 năm** và không thể sửa đổi hoặc xóa qua application | Regulatory | SOX Section 802 |
+| C-03 | Không được lưu hoặc log credentials database đích dưới dạng plaintext ở bất kỳ đâu (file, DB, log, response) | Security | Information Security Policy |
+| C-04 | Toàn bộ kết nối đến database đích **phải dùng TLS** trên môi trường UAT và PROD. Chỉ được tắt TLS trên DEV local | Security | Information Security Policy |
+| C-05 | Authentication phải thông qua SSO hiện có của tổ chức (Keycloak/OIDC). SECS **không được** tự quản lý password | Security | Identity & Access Management Policy |
+| C-06 | SECS Backend phải là stateless — không lưu session state trong memory hay disk. Phục vụ horizontal scaling và HA | Technical | Architecture Guideline |
+| C-07 | Request body tối đa 100KB để ngăn abuse và bảo vệ hạ tầng | Technical | Security hardening |
+| C-08 | SQL execution timeout tối đa 300 giây — không được vượt quá để tránh connection exhaustion trên DB đích | Technical | DBA policy |
+| C-09 | 4-eyes principle phải được enforce **đồng thời** ở cả application layer và database constraint — không được chỉ dựa vào một tầng | Business | Audit requirement |
+| C-10 | Tech stack đã được quyết định: Rust/Axum (backend), Svelte (frontend), PostgreSQL 16 (internal DB). Không thay đổi ngôn ngữ hay framework trong phạm vi dự án này | Technical | Architecture Decision |
 
 ---
 
@@ -1725,43 +1789,175 @@ Deactivate: Admin set is_active=false →
 
 ---
 
-## Architecture Decision Records
+# 6. Appendix
 
-**ADR-001: Synchronous SQL Execution**
-- **Quyết định**: Thực thi SQL synchronously trong cùng HTTP request (không dùng queue)
-- **Lý do**: Volume thấp (nội bộ), đơn giản kiến trúc, Checker nhận kết quả ngay lập tức
-- **Trade-off**: Nếu SQL chạy lâu (gần timeout), HTTP connection giữ open lâu
+## 6.1 Architecture Decision Records
 
-**ADR-002: JWT thay vì server-side session**
-- **Quyết định**: Stateless JWT HS256, TTL 8h
-- **Lý do**: Backend stateless — sẵn sàng horizontal scale; không cần Redis
-- **Trade-off**: Không thể revoke token ngay lập tức (phải chờ hết 8h)
-
-**ADR-003: Append-only audit log tại DB level**
-- **Quyết định**: App DB user không có quyền DELETE/UPDATE trên `audit_log`
-- **Lý do**: Đảm bảo immutability ngay tại tầng database — application bug không thể xóa audit
-- **Trade-off**: Cần DBA account để xử lý data issues (nếu có)
-
-**ADR-004: AES-256-GCM cho credentials**
-- **Quyết định**: Encrypt credentials database đích bằng AES-256-GCM trước khi lưu PostgreSQL
-- **Lý do**: PostgreSQL nội bộ có thể bị dump — credentials phải được bảo vệ ngay cả khi DB bị compromise
-- **Trade-off**: ENCRYPTION_KEY phải được bảo vệ riêng (env variable / secrets manager)
-
-**ADR-005: Không dùng Redis hay RabbitMQ**
-- **Quyết định**: Rate limiting in-memory; không có message queue
-- **Lý do**: Deployment đơn giản, volume nội bộ thấp, giảm operational complexity
-- **Trade-off**: Rate limiting reset khi backend restart; không scale ngang cho rate limit
-
-**ADR-006: Keycloak làm OIDC provider**
-- **Quyết định**: Dùng Keycloak self-hosted thay vì tự implement auth
-- **Lý do**: Tích hợp SSO công ty, battle-tested, hỗ trợ nhiều protocol
-- **Trade-off**: Thêm một service cần maintain; Keycloak downtime ảnh hưởng login (JWT còn hạn vẫn hoạt động)
-
-**ADR-007: Approver Units thay vì hardcode roles**
-- **Quyết định**: `approver_units` là bảng cấu hình (admin-defined), không hardcode ITO/ITS/COMPLIANCE
-- **Lý do**: Linh hoạt với cấu trúc tổ chức thay đổi; không cần deploy lại khi thêm unit mới
-- **Trade-off**: Thêm độ phức tạp trong UI quản lý
+Mỗi ADR ghi lại một quyết định kiến trúc quan trọng: bối cảnh dẫn đến quyết định, lựa chọn được chọn, lý do, và trade-off chấp nhận. ADR là tài liệu bất biến — khi quyết định thay đổi, tạo ADR mới thay vì sửa ADR cũ.
 
 ---
 
-*Tài liệu này được tạo ngày: 2025 | Phiên bản: 1.0 | Hệ thống: SECS v1.0*
+**ADR-001: Synchronous SQL Execution**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Cần quyết định thực thi SQL synchronous (trong cùng HTTP request) hay asynchronous (qua message queue). |
+| **Quyết định** | Thực thi SQL synchronously trong cùng HTTP request — Checker gọi approve và chờ kết quả ngay lập tức. |
+| **Lý do** | Volume thấp (~200 request/ngày nội bộ); Checker cần thấy kết quả ngay để xác nhận; kiến trúc đơn giản hơn, không cần RabbitMQ/Kafka. |
+| **Trade-off** | Nếu SQL chạy gần timeout (300s), HTTP connection giữ open lâu. Khi scale lên volume cao hơn trong tương lai cần review lại. |
+| **Phương án bị loại** | Async via RabbitMQ — phức tạp hơn, cần thêm infrastructure, không phù hợp volume nội bộ. |
+
+---
+
+**ADR-002: JWT Stateless thay vì Server-side Session**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Cần cơ chế session sau khi OIDC login thành công. |
+| **Quyết định** | JWT HS256, TTL 8 giờ, stateless — backend không lưu session state. |
+| **Lý do** | Backend stateless sẵn sàng horizontal scale và HA mà không cần shared session store; phù hợp với constraint C-06. |
+| **Trade-off** | Không thể revoke token ngay lập tức trước khi hết 8h (ví dụ khi user bị deactivate). Rủi ro này được chấp nhận vì: (1) user deactivate là sự kiện hiếm, (2) window 8h là chấp nhận được trong môi trường nội bộ. |
+| **Phương án bị loại** | Server-side session với Redis — cần thêm Redis instance, tăng operational complexity. |
+
+---
+
+**ADR-003: Append-only Audit Log tại DB Level**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | SOX yêu cầu audit log không thể sửa đổi. Cần enforce immutability ở đâu. |
+| **Quyết định** | App DB user (`secs_user`) không có quyền DELETE/UPDATE trên bảng `audit_log` ở tầng database. Chỉ có DBA account mới có quyền này. |
+| **Lý do** | Defense in depth — application bug hay compromised app credentials không thể xóa audit log. Đáp ứng SOX Section 802. |
+| **Trade-off** | Nếu có data issue trong audit log, cần DBA account để xử lý — không thể fix qua application. |
+| **Phương án bị loại** | Enforce chỉ ở application layer — không đủ bảo đảm nếu application bị compromise. |
+
+---
+
+**ADR-004: AES-256-GCM cho Credentials Database Đích**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Credentials (username/password) của database đích phải được lưu để SECS Backend kết nối thực thi SQL. |
+| **Quyết định** | Encrypt toàn bộ credentials bằng AES-256-GCM trước khi lưu vào PostgreSQL nội bộ. `ENCRYPTION_KEY` (32-byte) truyền qua environment variable. |
+| **Lý do** | Nếu PostgreSQL nội bộ bị dump (SQL injection, backup leak), credentials production databases vẫn được bảo vệ. Đáp ứng constraint C-03. |
+| **Trade-off** | `ENCRYPTION_KEY` trở thành secret cực kỳ quan trọng — nếu mất key, toàn bộ credentials phải rotate. Cần bảo vệ key qua secrets manager (Vault, AWS SSM) ở PROD. |
+| **Phương án bị loại** | Lưu plaintext — vi phạm security policy. Dùng PostgreSQL pgcrypto — phức tạp hơn, key vẫn cần quản lý. |
+
+---
+
+**ADR-005: Không dùng Redis hay Message Queue**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Cân nhắc có cần Redis (session, rate limit) và RabbitMQ (async execution) hay không. |
+| **Quyết định** | Rate limiting in-memory (DashMap per instance); không có message queue. |
+| **Lý do** | Giảm operational complexity — mỗi thêm infrastructure component là thêm điểm failure và maintenance. Volume nội bộ thấp không justify chi phí. |
+| **Trade-off** | Rate limit reset khi backend restart; rate limit không shared nếu có nhiều backend instance. Chấp nhận được ở PROD vì load balancer sẽ sticky session theo IP, và restart backend hiếm xảy ra. |
+| **Phương án bị loại** | Redis cho rate limit — overhead không tương xứng với volume nội bộ. |
+
+---
+
+**ADR-006: Keycloak làm OIDC Provider**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Cần authentication provider. Tổ chức đã có Keycloak đang vận hành. |
+| **Quyết định** | Tái sử dụng Keycloak hiện có, tạo thêm OIDC client `secs-backend` trong realm của tổ chức. |
+| **Lý do** | Tích hợp SSO công ty (single login cho mọi hệ thống); Keycloak battle-tested; không cần quản lý user riêng; đáp ứng constraint C-05. |
+| **Trade-off** | SECS phụ thuộc vào Keycloak availability. Giảm thiểu: JWT còn hạn (8h) vẫn hoạt động ngay cả khi Keycloak down tạm thời. |
+| **Phương án bị loại** | Tự implement auth (username/password) — vi phạm IAM policy (C-05); tạo thêm bề mặt tấn công. |
+
+---
+
+**ADR-007: Approver Units là Bảng Cấu hình, không Hardcode**
+
+| | |
+|---|---|
+| **Trạng thái** | Accepted |
+| **Ngày** | 2025 |
+| **Bối cảnh** | Data Query workflow cần approval từ các đơn vị (ITO, ITS, COMPLIANCE). Ban đầu hardcode trong CHECK constraint. |
+| **Quyết định** | Tạo bảng `approver_units` (admin-defined), user thuộc unit qua `user_approver_units`. Bỏ CHECK constraint cứng. |
+| **Lý do** | Cơ cấu tổ chức thay đổi theo thời gian — thêm/đổi tên unit phải qua Admin UI, không cần deploy lại. Phù hợp YAGNI và Open/Closed principle. |
+| **Trade-off** | UI quản lý phức tạp hơn một chút. Data integrity yếu hơn CHECK constraint (tham chiếu theo tên string thay vì FK). |
+| **Phương án bị loại** | Hardcode trong CHECK constraint — cứng nhắc, mỗi lần thêm unit phải migration và deploy. |
+
+---
+
+## 6.2 Glossary
+
+Các thuật ngữ được sử dụng trong tài liệu này.
+
+| Thuật ngữ | Định nghĩa |
+|-----------|-----------|
+| **4-eyes Principle** | Nguyên tắc kiểm soát yêu cầu mọi hành động quan trọng phải được ít nhất 2 người độc lập thực hiện/xác nhận. Trong SECS: người tạo request (Maker) và người duyệt (Checker) phải là 2 người khác nhau. |
+| **Maker** | Role người dùng trong SECS — soạn câu lệnh SQL, mô tả mục đích, và submit request để Checker review. Không được tự approve request của mình. |
+| **Checker** | Role người dùng trong SECS — review nội dung SQL, phân tích rủi ro, và approve hoặc reject request. Không thể approve request mà mình tạo ra. |
+| **Approver** | Role người dùng trong luồng Data Query — thuộc một Approver Unit (ITO, ITS, COMPLIANCE) và có quyền duyệt Data Query Request theo cấp được phân công. |
+| **Admin** | Role quản trị hệ thống — quản lý users, database connections, cấp/thu quyền, cấu hình approver units. |
+| **SQL Request** | Đơn vị xử lý trung tâm của luồng DML/DDL — bao gồm câu SQL, database đích, trạng thái, và lịch sử duyệt. |
+| **Data Query Request** | Đơn vị xử lý cho luồng SELECT-only — có approval matrix linh hoạt theo database/schema/table và danh sách assigned users. |
+| **DML** | Data Manipulation Language — các câu lệnh tác động đến dữ liệu: `INSERT`, `UPDATE`, `DELETE`. |
+| **DDL** | Data Definition Language — các câu lệnh tác động đến cấu trúc: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`. Được SECS gắn cờ cảnh báo đặc biệt. |
+| **DRAFT** | Trạng thái khởi tạo của SQL Request — Maker đang soạn, chưa submit. Có thể sửa. |
+| **PENDING** | Trạng thái sau khi Maker submit — đang chờ Checker review. Không thể sửa nội dung SQL. |
+| **APPROVED** | Trạng thái sau khi đủ số lượt duyệt — SECS tự động thực thi SQL ngay lập tức. |
+| **EXECUTED** | Trạng thái cuối cùng thành công — SQL đã được thực thi, rows_affected đã ghi nhận. |
+| **FAILED** | Trạng thái khi SQL execution lỗi hoặc timeout — error message được lưu trong audit log. |
+| **REJECTED** | Trạng thái khi Checker từ chối — kèm rejection_reason bắt buộc (tối thiểu 10 ký tự). |
+| **CANCELLED** | Trạng thái khi Maker chủ động hủy request đang PENDING. |
+| **Approver Unit** | Nhóm phê duyệt được Admin cấu hình (ví dụ: ITO, ITS, COMPLIANCE) — dùng trong luồng Data Query approval matrix. |
+| **Change Request (CR)** | Ticket thay đổi từ hệ thống ITSM ManageEngine ServiceDesk Plus — Maker có thể liên kết SQL Request với CR để traceability. |
+| **OIDC** | OpenID Connect — giao thức xác thực dựa trên OAuth 2.0. SECS dùng OIDC PKCE flow với Keycloak. |
+| **PKCE** | Proof Key for Code Exchange — cơ chế bảo vệ Authorization Code Flow khỏi interception attack. |
+| **JWT** | JSON Web Token — token tự chứa (self-contained) dùng để xác thực session sau khi OIDC login. TTL 8 giờ. |
+| **AES-256-GCM** | Advanced Encryption Standard 256-bit ở chế độ Galois/Counter Mode — thuật toán mã hóa đối xứng dùng để encrypt credentials database đích. |
+| **Append-only** | Chính sách ghi log chỉ cho phép INSERT và SELECT — không có UPDATE hay DELETE. Đảm bảo audit trail không thể bị sửa đổi. |
+| **SOX** | Sarbanes-Oxley Act — đạo luật Mỹ về kiểm soát tài chính và audit, yêu cầu lưu giữ audit trail tối thiểu 7 năm. |
+| **4-tier Network** | Mô hình phân tầng mạng gồm: Internet Zone → DMZ → Internal Zone → Production Data Zone → Management Zone. |
+| **DMZ** | Demilitarized Zone — vùng mạng nằm giữa Internet và Internal Zone, chứa Reverse Proxy/WAF, là điểm vào duy nhất từ bên ngoài. |
+| **C4 Model** | Phương pháp mô tả kiến trúc phần mềm theo 4 cấp độ: Context (L1) → Container (L2) → Component (L3) → Code (L4). |
+| **Service Account** | Tài khoản kỹ thuật được tạo trên database đích dành riêng cho SECS Backend — có quyền tối thiểu (DML only), không dùng chung với người dùng khác. |
+| **executor/** | Module trong SECS Backend chịu trách nhiệm duy nhất về việc kết nối và thực thi SQL trên database đích. Implement `DatabaseExecutor` trait. |
+| **db/** | Module trong SECS Backend chịu trách nhiệm về mọi thao tác với PostgreSQL nội bộ (secs_db) — không nhầm với executor/. |
+| **secs_db** | Tên database PostgreSQL nội bộ của SECS — lưu toàn bộ trạng thái ứng dụng, audit log, cấu hình. Không phải database đích. |
+| **RTO** | Recovery Time Objective — thời gian tối đa để hệ thống phục hồi sau sự cố. SECS PROD: < 1 giờ. |
+| **RPO** | Recovery Point Objective — lượng dữ liệu tối đa có thể mất sau sự cố. SECS PROD: < 24 giờ (full backup) / < 5 phút (WAL archiving). |
+| **WAL** | Write-Ahead Log — cơ chế logging của PostgreSQL cho phép Point-in-Time Recovery. |
+| **TLS** | Transport Layer Security — giao thức mã hóa kết nối mạng. Bắt buộc cho tất cả kết nối đến database đích trên UAT và PROD. |
+
+---
+
+## 6.3 Reference Documents
+
+| # | Tài liệu | Mô tả | Nguồn |
+|---|---------|-------|-------|
+| R-01 | SOX Section 802 | Yêu cầu lưu giữ audit record tối thiểu 7 năm | Sarbanes-Oxley Act, 2002 |
+| R-02 | OWASP Top 10 | Danh sách 10 lỗ hổng web phổ biến nhất — tham chiếu cho Security Design | https://owasp.org/Top10/ |
+| R-03 | OWASP ASVS | Application Security Verification Standard — checklist bảo mật ứng dụng | https://owasp.org/ASVS/ |
+| R-04 | C4 Model | Phương pháp mô tả kiến trúc phần mềm theo 4 cấp độ | https://c4model.com |
+| R-05 | Keycloak Documentation | Cấu hình OIDC client, PKCE flow, realm management | https://www.keycloak.org/docs |
+| R-06 | Axum Documentation | Rust/Axum HTTP framework — routing, middleware, extractors | https://docs.rs/axum |
+| R-07 | SQLx Documentation | Compile-time SQL checking, migrations, connection pool | https://docs.rs/sqlx |
+| R-08 | OpenID Connect Core 1.0 | Đặc tả OIDC — PKCE, token validation, at_hash | https://openid.net/specs/openid-connect-core-1_0.html |
+| R-09 | RFC 7519 — JWT | JSON Web Token specification | https://datatracker.ietf.org/doc/html/rfc7519 |
+| R-10 | Tổ chức: Information Security Policy | Chính sách bảo mật thông tin nội bộ — credential handling, TLS requirement | Nội bộ tổ chức |
+| R-11 | Tổ chức: IAM Policy | Identity & Access Management policy — SSO requirement | Nội bộ tổ chức |
+| R-12 | Tổ chức: Change Management Policy | Quy trình quản lý thay đổi — CR requirement | Nội bộ tổ chức |
+| R-13 | ManageEngine ServiceDesk Plus API | REST API documentation cho Change Request integration | Nội bộ / ManageEngine docs |
+
+---
+
+*Tài liệu này được tạo ngày: 2025 | Phiên bản: 1.2 | Hệ thống: SECS v1.0*  
+*Mọi thay đổi phải được ghi nhận trong Revision History (Document Control) và review bởi các bên liên quan.*
